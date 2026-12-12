@@ -86,6 +86,19 @@ export {
 } from './erc8543.ts';
 export type { Backup, BackupOptions, RecoveryEntry, RecoveryEntryCheck, RecoveryKey, RegisterMessage } from './erc8543.ts';
 export {
+  assertMetaAddressMatchesBackup,
+  BACKUP_CHECK_LABEL,
+  BACKUP_CHECK_SCHEME_ID,
+  BACKUP_CHECK_TAG,
+  BACKUP_CHECK_VERSION,
+  backupCheckChecksum,
+  createBackupCheck,
+  encodeBackupCheckText,
+  parseBackupCheckText,
+  verifyBackupCheck,
+} from './backup-check.ts';
+export type { BackupCheck } from './backup-check.ts';
+export {
   erc8499AppSecret,
   erc8499Info,
   erc8499RandomRoot,

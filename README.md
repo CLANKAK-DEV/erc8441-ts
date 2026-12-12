@@ -354,7 +354,13 @@ encodeRecoveryRegister(b.recovery.alg, b.recovery.commitment, b.recovery.rotatio
 ```
 
 
-### E from a phrase the wallet already has (ERC-8499)
+#### Backup check record (checksum over the public meta-address)
+
+The 24 words only carry the BIP-39 checksum over `E`, which catches a mistyped word but not a backup restored against the wrong public data. `createBackupCheck(E, account)` returns a record with no secret in it, to keep next to the words: format version, `schemeId`, account, keygen index, the public meta-address and the ERC-8543 commitment the words must restore, and `checksum = keccak256(abi.encode(keccak256("erc8441-ts/backup-check/v1"), version, schemeId, account, keygenIndex, keccak256(metaAddress), commitment))`.
+
+`verifyBackupCheck(record, E)` refuses, in this order: an unknown version or `schemeId` (`unsupported-backup`, never a guess), a record whose meta-address, commitment, account or index was swapped (`backup-checksum`), and words that do not restore the recorded meta-address and commitment (`key-mismatch`). `assertMetaAddressMatchesBackup(record, meta)` applies the same check to a meta-address read from the registry or a cache. Same idea as [ERC-8519 PR 2364](https://github.com/ethereum/ERCs/pull/2364) (checksum over the public key, refuse an unknown scheme). The record is this package's convention, not part of ERC-8441 or ERC-8543. Tests: `tests/backup-check.test.ts`.
+
+## E from a phrase the wallet already has (ERC-8499)
 
 A wallet that already has a BIP-39 phrase does not need a second backup. `backupSeedFromPhrase(phrase, passphrase?)` returns `E` as ERC-8543 recommends: the [ERC-8499](https://github.com/ethereum/ERCs/blob/master/ERCS/erc-8499.md) application secret for account `0` under the label `PQRecoveryRegistry/E/v1`, that is `HKDF-Expand(R, 0x03 || be32(0) || be16(32) || len8(label) || label, 32)` with `R = HKDF-Extract("HBKD/v1", BIP39-Seed(M, P))`. Only hash functions are involved, never BIP-32. The phrase `abandon` x23 `art` gives `E = 0x0ae173a0...c678`, the ERC-8543 test case. `tests/erc8499.test.ts` also runs every ERC-8499 root and application-secret vector and its list of inputs to reject.
 

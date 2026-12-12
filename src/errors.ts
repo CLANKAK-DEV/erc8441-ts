@@ -10,7 +10,9 @@ export type StealthErrorCode =
   | 'invalid-hex'
   | 'invalid-abi'
   | 'invalid-suite'
-  | 'downgrade-refused';
+  | 'downgrade-refused'
+  | 'unsupported-backup'
+  | 'backup-checksum';
 
 /** Every failure this package throws on purpose. `code` is stable, `message` is for humans. */
 export class StealthError extends Error {
