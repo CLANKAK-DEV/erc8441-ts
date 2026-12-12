@@ -142,5 +142,17 @@ export {
   mldsa44VerifierModel,
   parseMldsa44FrameProof,
   signMldsa44Frame,
+  LEANSPHINCS_INPUT_LENGTH,
+  LEANSPHINCS_PK_LENGTH,
+  LEANSPHINCS_PROOF_LENGTH,
+  LEANSPHINCS_SIG_LENGTH,
+  LEANSPHINCS_VERIFIER,
+  PQ_FRAME_SCHEMES,
+  buildLeanSphincsFrameProof,
+  buildPqFrameProof,
+  encodePqVerifierInput,
+  leanSphincsSignedMessage,
+  parsePqFrameProof,
+  pqClaimKey,
 } from './eip8141.ts';
-export type { Mldsa44FrameProof } from './eip8141.ts';
+export type { Mldsa44FrameProof, PqFrameProof, PqFrameScheme } from './eip8141.ts';
