@@ -86,6 +86,19 @@ export {
 } from './erc8543.ts';
 export type { Backup, BackupOptions, RecoveryEntry, RecoveryEntryCheck, RecoveryKey, RegisterMessage } from './erc8543.ts';
 export {
+  assertMetaAddressMatchesBackup,
+  BACKUP_CHECK_LABEL,
+  BACKUP_CHECK_SCHEME_ID,
+  BACKUP_CHECK_TAG,
+  BACKUP_CHECK_VERSION,
+  backupCheckChecksum,
+  createBackupCheck,
+  encodeBackupCheckText,
+  parseBackupCheckText,
+  verifyBackupCheck,
+} from './backup-check.ts';
+export type { BackupCheck } from './backup-check.ts';
+export {
   erc8499AppSecret,
   erc8499Info,
   erc8499RandomRoot,
@@ -142,5 +155,17 @@ export {
   mldsa44VerifierModel,
   parseMldsa44FrameProof,
   signMldsa44Frame,
+  LEANSPHINCS_INPUT_LENGTH,
+  LEANSPHINCS_PK_LENGTH,
+  LEANSPHINCS_PROOF_LENGTH,
+  LEANSPHINCS_SIG_LENGTH,
+  LEANSPHINCS_VERIFIER,
+  PQ_FRAME_SCHEMES,
+  buildLeanSphincsFrameProof,
+  buildPqFrameProof,
+  encodePqVerifierInput,
+  leanSphincsSignedMessage,
+  parsePqFrameProof,
+  pqClaimKey,
 } from './eip8141.ts';
-export type { Mldsa44FrameProof } from './eip8141.ts';
+export type { Mldsa44FrameProof, PqFrameProof, PqFrameScheme } from './eip8141.ts';

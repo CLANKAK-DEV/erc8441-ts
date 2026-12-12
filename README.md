@@ -205,7 +205,32 @@ const { key, proof } = buildMldsa44FrameProof(pk, sig); // throws invalid-length
 mldsa44VerifierModel(encodeMldsa44VerifierInput(key, msg32, proof)); // off-chain model of mldsa44_verifier
 ```
 
+The same claim key rule covers leanSPHINCS, merged into EIP-8141 in ethereum/EIPs PR 12912 (`LEANSPHINCS_VERIFIER` at provisional `0x81a3`, `pk` 36 B, signature 5646 B, the frame `msg` signed with 4 zero bytes appended). `pqClaimKey(scheme, pk)` checks the public key length for the scheme and returns the full 32-byte `keccak256(pk)`; `buildPqFrameProof`, `parsePqFrameProof` and `encodePqVerifierInput` work for both, and `encodePqVerifierInput` refuses a key that is not `keccak256(pk)` of the proof. This package has no leanSPHINCS signer or verifier, only the byte layout.
+
 Experimental: the EIP is a draft with gas TBD and is on no network. The ERC-8543 recovery key is also ML-DSA-44, but note its registry commitment is `keccak256(alg || pk)`, while the EIP-8141 claim key is `keccak256(pk)`. ERC-8441 one-time addresses are still secp256k1, so the spend path is not post-quantum yet.
+
+## Deployments
+
+This package deploys no contracts of its own. It builds calldata for, and reads, the singletons below. Same address on every chain listed. One row per contract, each with its verified code on the block explorer and its source on Sourcify. Checked on 12 Dec 2026 against the Sourcify v2 API, the Etherscan v2 `getsourcecode` API and `eth_getCode`; "not confirmed" means the explorer API gave no answer for that chain on our plan; the code is present there by `eth_getCode` and Sourcify has an exact match.
+
+| Network | Contract | Address | Explorer | Sourcify |
+| --- | --- | --- | --- | --- |
+| Ethereum | ERC-5564 Announcer | `0x55649E01B5Df198D18D95b5cc5051630cfD45564` | [Etherscan](https://etherscan.io/address/0x55649E01B5Df198D18D95b5cc5051630cfD45564#code) verified | [Sourcify](https://repo.sourcify.dev/1/0x55649E01B5Df198D18D95b5cc5051630cfD45564) match |
+| Ethereum | ERC-6538 Registry | `0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538` | [Etherscan](https://etherscan.io/address/0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538#code) verified | [Sourcify](https://repo.sourcify.dev/1/0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538) match |
+| Ethereum | ERC-8543 PQRecoveryRegistry | `0x0000000000002128fD14004c9f5EA831e93f2022` | [Etherscan](https://etherscan.io/address/0x0000000000002128fD14004c9f5EA831e93f2022#code) verified | [Sourcify](https://repo.sourcify.dev/1/0x0000000000002128fD14004c9f5EA831e93f2022) exact match |
+| Sepolia | ERC-5564 Announcer | `0x55649E01B5Df198D18D95b5cc5051630cfD45564` | [Etherscan](https://sepolia.etherscan.io/address/0x55649E01B5Df198D18D95b5cc5051630cfD45564#code) verified | [Sourcify](https://repo.sourcify.dev/11155111/0x55649E01B5Df198D18D95b5cc5051630cfD45564) match |
+| Sepolia | ERC-6538 Registry | `0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538` | [Etherscan](https://sepolia.etherscan.io/address/0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538#code) verified | [Sourcify](https://repo.sourcify.dev/11155111/0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538) match |
+| Base | ERC-5564 Announcer | `0x55649E01B5Df198D18D95b5cc5051630cfD45564` | [Basescan](https://basescan.org/address/0x55649E01B5Df198D18D95b5cc5051630cfD45564#code) verified | [Sourcify](https://repo.sourcify.dev/8453/0x55649E01B5Df198D18D95b5cc5051630cfD45564) match |
+| Base | ERC-6538 Registry | `0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538` | [Basescan](https://basescan.org/address/0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538#code) verified | [Sourcify](https://repo.sourcify.dev/8453/0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538) match |
+| Base | ERC-8543 PQRecoveryRegistry | `0x0000000000002128fD14004c9f5EA831e93f2022` | [Basescan](https://basescan.org/address/0x0000000000002128fD14004c9f5EA831e93f2022#code) not confirmed | [Sourcify](https://repo.sourcify.dev/8453/0x0000000000002128fD14004c9f5EA831e93f2022) exact match |
+| Arbitrum One | ERC-5564 Announcer | `0x55649E01B5Df198D18D95b5cc5051630cfD45564` | [Arbiscan](https://arbiscan.io/address/0x55649E01B5Df198D18D95b5cc5051630cfD45564#code) verified | [Sourcify](https://repo.sourcify.dev/42161/0x55649E01B5Df198D18D95b5cc5051630cfD45564) match |
+| Arbitrum One | ERC-6538 Registry | `0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538` | [Arbiscan](https://arbiscan.io/address/0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538#code) verified | [Sourcify](https://repo.sourcify.dev/42161/0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538) match |
+| Arbitrum One | ERC-8543 PQRecoveryRegistry | `0x0000000000002128fD14004c9f5EA831e93f2022` | [Arbiscan](https://arbiscan.io/address/0x0000000000002128fD14004c9f5EA831e93f2022#code) verified | [Sourcify](https://repo.sourcify.dev/42161/0x0000000000002128fD14004c9f5EA831e93f2022) exact match |
+| OP Mainnet | ERC-5564 Announcer | `0x55649E01B5Df198D18D95b5cc5051630cfD45564` | [OP Etherscan](https://optimistic.etherscan.io/address/0x55649E01B5Df198D18D95b5cc5051630cfD45564#code) verified | [Sourcify](https://repo.sourcify.dev/10/0x55649E01B5Df198D18D95b5cc5051630cfD45564) match |
+| OP Mainnet | ERC-6538 Registry | `0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538` | [OP Etherscan](https://optimistic.etherscan.io/address/0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538#code) verified | [Sourcify](https://repo.sourcify.dev/10/0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538) match |
+| OP Mainnet | ERC-8543 PQRecoveryRegistry | `0x0000000000002128fD14004c9f5EA831e93f2022` | [OP Etherscan](https://optimistic.etherscan.io/address/0x0000000000002128fD14004c9f5EA831e93f2022#code) verified | [Sourcify](https://repo.sourcify.dev/10/0x0000000000002128fD14004c9f5EA831e93f2022) exact match |
+
+ERC-8543 has no deployment on Sepolia (no code at the address, checked 12 Dec 2026). Check the runtime code hash `ERC8543_CODE_HASH` before trusting the registry on any chain: `node scripts/check-erc8543-mainnet.ts`.
 
 ## Conformance suite
 
@@ -354,7 +379,13 @@ encodeRecoveryRegister(b.recovery.alg, b.recovery.commitment, b.recovery.rotatio
 ```
 
 
-### E from a phrase the wallet already has (ERC-8499)
+#### Backup check record (checksum over the public meta-address)
+
+The 24 words only carry the BIP-39 checksum over `E`, which catches a mistyped word but not a backup restored against the wrong public data. `createBackupCheck(E, account)` returns a record with no secret in it, to keep next to the words: format version, `schemeId`, account, keygen index, the public meta-address and the ERC-8543 commitment the words must restore, and `checksum = keccak256(abi.encode(keccak256("erc8441-ts/backup-check/v1"), version, schemeId, account, keygenIndex, keccak256(metaAddress), commitment))`.
+
+`verifyBackupCheck(record, E)` refuses, in this order: an unknown version or `schemeId` (`unsupported-backup`, never a guess), a record whose meta-address, commitment, account or index was swapped (`backup-checksum`), and words that do not restore the recorded meta-address and commitment (`key-mismatch`). `assertMetaAddressMatchesBackup(record, meta)` applies the same check to a meta-address read from the registry or a cache. Same idea as [ERC-8519 PR 2364](https://github.com/ethereum/ERCs/pull/2364) (checksum over the public key, refuse an unknown scheme). The record is this package's convention, not part of ERC-8441 or ERC-8543. Tests: `tests/backup-check.test.ts`.
+
+## E from a phrase the wallet already has (ERC-8499)
 
 A wallet that already has a BIP-39 phrase does not need a second backup. `backupSeedFromPhrase(phrase, passphrase?)` returns `E` as ERC-8543 recommends: the [ERC-8499](https://github.com/ethereum/ERCs/blob/master/ERCS/erc-8499.md) application secret for account `0` under the label `PQRecoveryRegistry/E/v1`, that is `HKDF-Expand(R, 0x03 || be32(0) || be16(32) || len8(label) || label, 32)` with `R = HKDF-Extract("HBKD/v1", BIP39-Seed(M, P))`. Only hash functions are involved, never BIP-32. The phrase `abandon` x23 `art` gives `E = 0x0ae173a0...c678`, the ERC-8543 test case. `tests/erc8499.test.ts` also runs every ERC-8499 root and application-secret vector and its list of inputs to reject.
 

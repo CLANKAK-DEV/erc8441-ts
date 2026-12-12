@@ -8,6 +8,21 @@ Run it: `npx vitest run tests/soundness.test.ts` (22 tests, about 2 seconds). Ev
 
 `ss = SHA3-256(DS || ss_ec || ss_pq || epk || ct || viewing_pk_ec || ek)` (section 1.1). `H(ss) = SHA256("pq-stealth/offset/v1" || ss)` read as a scalar, only if it lies in 1..n-1. `stealth_pk = spending_pk + H(ss)G`, `stealth_sk = (spending_sk + H(ss)) mod n`. `view_tag = first byte of a hash of ss`.
 
+## Double sealing
+
+Every payment is sealed twice to the recipient: a secp256k1 ECDH with `viewing_pk_ec` gives `ss_ec`, an ML-KEM-768 encapsulation to `ek` gives `ss_pq`, and both enter the one combiner above. Linking a payment to its recipient from public data needs `ss`, so it needs **both** halves. Breaking secp256k1 alone (a future quantum computer) yields `ss_ec` but not `ss_pq`; breaking ML-KEM alone yields `ss_pq` but not `ss_ec`. S3 and S4 below are the tests that each half really is bound in.
+
+## Threat model
+
+| Attacker | Has | Result with scheme 3 |
+|---|---|---|
+| Chain observer today | every announcement and registry entry | cannot link a payment to its recipient |
+| Harvest now, decrypt later (secp256k1 broken later) | the same data, recorded today | still cannot link: `ss_pq` is missing |
+| Quantum attacker at spend time | public keys exposed when a one-time address spends | **can forge ECDSA spends**: the spend path is not post-quantum |
+| Holder of the tracking key (scanning service) | `viewing_ec`, `d`, `z` | finds the recipient's payments, cannot spend (S2) |
+| Malicious announcer | can publish any announcement | cannot make the scanner match a wrong address or throw (S6, S7, S11) |
+| Whoever controls the registry or RPC answer | the meta-address the payer reads | out of scope: the payer pays that meta-address. A backup check record pins the recipient's own meta-address (S12) |
+
 ## Invariants
 
 | Id | Invariant | Why it holds | Test |
@@ -23,6 +38,8 @@ Run it: `npx vitest run tests/soundness.test.ts` (22 tests, about 2 seconds). Ev
 | S9 | Determinism. Keys are a pure function of the seed. The sender with fixed randomness is repeatable, and other randomness gives another address. | `generateKeys` and `generateStealthAddress(…, testing)` have no hidden state. | `S9` (2 tests) |
 | S10 | Loud failure. A wrong-length or corrupted meta-address, a tracking key that does not belong to the meta-address, a bad key length and a seed with reused parts are refused with a `StealthError`. | A scanner that silently finds nothing would look like "no payments". Construction fails instead. | `S10` (3 tests) |
 | S11 | Replay safety. Replaying an announcement gives one match per address. | Matches are deduplicated by stealth address, because anyone can re-announce. | `S11` |
+| S12 | Backup check. The record kept next to the 24 words has a checksum over the public meta-address and ERC-8543 commitment; a swapped meta-address, an unknown version or schemeId, or words that restore another meta-address are refused. | `keccak256` over a tagged ABI tuple; version and schemeId checked before anything else. | `tests/backup-check.test.ts` (7 tests) |
+| S13 | EIP-8141 claim key. ML-DSA-44 and leanSPHINCS proof frames use the full 32-byte `keccak256(pk)`; a key that is not the hash of the proof's `pk`, or a `pk` of the other scheme's length, is refused. | One table and one function (`pqClaimKey`) for both verifiers. | `tests/eip8141-claimkey.test.ts` (7 tests) |
 
 ## Mutation check (10 Dec 2026)
 
