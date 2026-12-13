@@ -157,6 +157,24 @@ if (check.knownPoisoning) showWarning(check.warning);
 
 The initial list has the two delegates from the [Ethereum Magicians report](https://ethereum-magicians.org/t/unlabeled-eip-7702-address-poisoning-infrastructure-26-687-delegated-look-alike-accounts-two-delegates/30651): `0x7bafbC8C81159fDdF5e1b825D7BA88de0007E40a` and `0x0BcbfF74764Ca86325F0A3aCfC3deD47F2e7f9BE`. Pass your own list as the third argument to extend it.
 
+## Measured gas (receipt)
+
+Every number here is `gasUsed` from a transaction receipt, never an estimate. Estimates (leanSPHINCS, EIP-8288) stay in their own sections below. Each row names the commit that recorded it, so a later optimization adds a new row with its own commit and the old row stays as the baseline.
+
+| What | Network | gasUsed | Tx or run | Recorded at |
+| --- | --- | ---: | --- | --- |
+| `registerKeys(3, meta)`, 1,250 B scheme 3 meta-address | Ethereum mainnet | 964,761 | [0x7ef94d32...29b2](https://etherscan.io/tx/0x7ef94d32ecfad7f082bd962896627b41fbd5b9407c99ab895e50bb7659bb29b2) | [pq-measure a71d6a5](https://github.com/siriusthemaster/pq-measure/commit/a71d6a5) |
+| `announce`, scheme 3, view tag only (1,380 B calldata) | anvil fork of mainnet, block 26,557,484 | 69,270 | `measure/samples/sample-fork-mainnet.json` | [pq-measure f97d4b8](https://github.com/siriusthemaster/pq-measure/commit/f97d4b8) |
+| `announce`, scheme 1, view tag only (292 B calldata) | same fork | 28,313 | same file | [pq-measure f97d4b8](https://github.com/siriusthemaster/pq-measure/commit/f97d4b8) |
+| `announce`, scheme 3, view tag only | local chain with Sepolia Glamsterdam rules (EIP-8037, EIP-7976) | 103,320 | `measure/samples/sample-local-sepolia-rules.json` | [pq-measure f97d4b8](https://github.com/siriusthemaster/pq-measure/commit/f97d4b8) |
+| `announce`, scheme 1, view tag only | same chain | 33,688 | same file | [pq-measure f97d4b8](https://github.com/siriusthemaster/pq-measure/commit/f97d4b8) |
+| SLH-DSA-SHA2-128s `verifyPure` as a plain tx, valid, 32 B context (8,228 B calldata) | local anvil, Prague | 961,224 | `slh/results/anvil-receipts.json` | [pq-measure 2376930](https://github.com/siriusthemaster/pq-measure/commit/2376930) |
+| same, 256 B context, rejected on length after 4,993 execution gas | local anvil, Prague | 350,380 | same file | [pq-measure 2376930](https://github.com/siriusthemaster/pq-measure/commit/2376930) |
+
+Scheme 3 premium per payment: 69,270 minus 28,313 is 40,957 on today's mainnet rules and 103,320 minus 33,688 is 69,632 under Glamsterdam, which is 64 x 1,088 for the ML-KEM-768 ciphertext at the EIP-7976 floor.
+
+The last two rows show why a cheap rejection is not cheap on chain: the verifier exits after 4,993 gas, but the transaction still pays the EIP-7623 calldata floor of 21,000 + 10 x (290 + 4 x 8,162) = 350,380.
+
 ## Scan cost
 
 Scanning one `schemeId` 3 announcement costs one ECDH and one ML-KEM-768 decapsulation, with no cheaper prefilter. Cache the scanner and reuse it.
