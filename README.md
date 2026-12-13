@@ -168,8 +168,8 @@ Every number here is `gasUsed` from a transaction receipt, never an estimate. Es
 | `announce`, scheme 1, view tag only (292 B calldata) | same fork | 28,313 | same file | [pq-measure f97d4b8](https://github.com/siriusthemaster/pq-measure/commit/f97d4b8) |
 | `announce`, scheme 3, view tag only | local chain with Sepolia Glamsterdam rules (EIP-8037, EIP-7976) | 103,320 | `measure/samples/sample-local-sepolia-rules.json` | [pq-measure f97d4b8](https://github.com/siriusthemaster/pq-measure/commit/f97d4b8) |
 | `announce`, scheme 1, view tag only | same chain | 33,688 | same file | [pq-measure f97d4b8](https://github.com/siriusthemaster/pq-measure/commit/f97d4b8) |
-| SLH-DSA-SHA2-128s `verifyPure` as a plain tx, valid, 32 B context (8,228 B calldata) | local anvil, Prague | 961,224 | `slh/results/anvil-receipts.json` | pq-measure 2376930 (local, not pushed yet) |
-| same, 256 B context, rejected on length after 4,993 execution gas | local anvil, Prague | 350,380 | same file | pq-measure 2376930 (local, not pushed yet) |
+| SLH-DSA-SHA2-128s `verifyPure` as a plain tx, valid, 32 B context (8,228 B calldata) | local anvil, Prague | 961,224 | `slh/results/anvil-receipts.json` | [pq-measure 2376930](https://github.com/siriusthemaster/pq-measure/commit/2376930) |
+| same, 256 B context, rejected on length after 4,993 execution gas | local anvil, Prague | 350,380 | same file | [pq-measure 2376930](https://github.com/siriusthemaster/pq-measure/commit/2376930) |
 
 Scheme 3 premium per payment: 69,270 minus 28,313 is 40,957 on today's mainnet rules and 103,320 minus 33,688 is 69,632 under Glamsterdam, which is 64 x 1,088 for the ML-KEM-768 ciphertext at the EIP-7976 floor.
 
