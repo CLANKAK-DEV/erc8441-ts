@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+Fixed (external review by SergeevDmitry, 14 December 2026, against 14c84f0)
+- `encodeAnnounce` refuses a schemeId 3 `ephemeralPubKey` that is not 1121 bytes or whose `epk` is not a compressed point, empty `metadata`, and a schemeId that is not a non-negative safe integer. New `encodeAnnounceFor(generated, tokenMetadata?)` builds the call from a `GeneratedStealthAddress`.
+- `scanLog` keeps every distinct metadata and caller seen for one address (`announcements`, `metadataConflict`); `metadata` is still the first one seen. `AnnouncementFields.caller` is new and optional. `decodeAnnouncementLog` takes `{ announcer }` to drop logs from other contracts and returns `emitter` when the log has an `address`.
+- Changed: `selectSuite` throws `invalid-meta-address` for a non-empty hybrid entry that fails decoding when there is no valid later hybrid suite and no schemeId 1 entry (it returned `null`, which a wallet reads as "no stealth address"). An absent or empty entry still gives `null`.
+- `generateStealthAddress` draws `esk` as 32 random bytes and draws again until they form a valid scalar (Section 2.4), instead of noble's 48-byte reduction. New `randomScalar`.
+- `scanAnnouncement`, `scanLog` and `scanWithCursors` skip a `schemeId` of NaN, Infinity, a fraction, a negative or an unsafe number instead of throwing a `RangeError`. New `normalizeSchemeId`.
+- `deriveStealthKey` returns `null` when the key would be zero, as `deriveStealthAddress` does at the point at infinity.
+- New `confirmedHead(head, confirmations)` and documentation: `scanWithCursors` moves a cursor to `toBlock + 1`, so the reader should stop at a confirmed depth.
+- README: the Node 22.18 requirement is for the conformance suite and scripts; the library keeps Node 20.19.
+- Tests: `tests/external-review.test.ts`. The conformance vectors and cases are unchanged (19/19).
+- Not changed: the 2.7 table row for `stealth_pk` at infinity and the 2.4 wording are ERC text, to be raised on Ethereum Magicians; negative cases for the MUSTs of Section 2.8 would be new conformance cases that other implementations have to run, so they are proposed, not added.
+
 Added
 - EXPERIMENTAL `src/eip8141.ts`: ML-DSA-44 proof frames for the draft EIP "ML-DSA-44 Protocol Verifier" (ethereum/EIPs PR 12902, requires EIP-8141). `buildMldsa44FrameProof(pk, sig)` returns claim key `keccak256(pk)` and proof `pk || sig` (3732 bytes); `encodeMldsa44VerifierInput`, `parseMldsa44FrameProof`, `signMldsa44Frame` (pure ML-DSA-44, empty context) and `mldsa44VerifierModel`, an off-chain model of `mldsa44_verifier`. Draft EIP, provisional address `0x81a4`, gas TBD, nothing on any network. ERC-8441 spends stay secp256k1: this does not make the spend path post-quantum. Tests check lengths, the key binding, wrong-length proofs, the empty-context rule and all 15 NIST ACVP ML-DSA-44 sigVer cases (`tests/vectors/ml-dsa-44-sigver-acvp.json`).
 - `docs/view-tag-hash-length.md` and `tests/hash-length.test.ts`: view tag and offset inputs are 54 and 52 bytes (one SHA-256 block, limit 55); the 2430-byte combiner input is 18 permutations at rate 136 vs 24 under SHA3-384. Prefer SHAKE256 if a later scheme moves to 48-byte outputs.

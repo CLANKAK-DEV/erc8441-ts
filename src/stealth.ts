@@ -22,7 +22,7 @@ export function deriveStealthAddress(spendingPublicKey: Uint8Array, sharedSecret
   return stealthPoint.is0() ? null : addressOfPoint(stealthPoint);
 }
 
-/** `stealth_sk = (spending_sk + H(ss)) mod n`, 32 bytes. `null` when `H(ss)` fails its range check. */
+/** `stealth_sk = (spending_sk + H(ss)) mod n`, 32 bytes. `null` when `H(ss)` fails its range check or the key would be zero. */
 export function deriveStealthKey(spendingKey: Uint8Array, sharedSecret: Uint8Array): Uint8Array | null {
   assertScalar(spendingKey, 'spending key');
 
@@ -32,5 +32,9 @@ export function deriveStealthKey(spendingKey: Uint8Array, sharedSecret: Uint8Arr
     return null;
   }
 
-  return bigIntToBytes((bytesToBigInt(spendingKey) + offset) % CURVE_ORDER, SCALAR_LENGTH);
+  const key = (bytesToBigInt(spendingKey) + offset) % CURVE_ORDER;
+
+  // The address path returns null when stealth_pk is the point at infinity, which is the same event
+  // as stealth_sk = 0. Return null here too, so both paths agree (odds are about 2^-256).
+  return key === 0n ? null : bigIntToBytes(key, SCALAR_LENGTH);
 }

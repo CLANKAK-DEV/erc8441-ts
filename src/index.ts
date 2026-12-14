@@ -16,15 +16,16 @@ export { generateStealthAddress } from './sender.ts';
 export type { GeneratedStealthAddress, TestRandomness } from './sender.ts';
 export { deriveStealthAddress, deriveStealthKey } from './stealth.ts';
 export { checkStealthAddress, computeStealthKey, spendKey, stealthKeyFor } from './methods.ts';
-export { bindScanner, createScanner, scanAnnouncement, scanAnnouncements } from './scanner.ts';
+export { bindScanner, createScanner, normalizeSchemeId, scanAnnouncement, scanAnnouncements } from './scanner.ts';
 export type { AnnouncementFields, Match, Scanner } from './scanner.ts';
 export { createReceiver } from './receiver.ts';
 export type { Receiver, ReceiverKeys } from './receiver.ts';
-export { CLASSICAL_SCHEME_ID, createScannerSet, scanLog, scanWithCursors, selectSuite } from './selection.ts';
+export { CLASSICAL_SCHEME_ID, confirmedHead, createScannerSet, scanLog, scanWithCursors, selectSuite } from './selection.ts';
 export type {
   ClassicalChoice,
   CursorScanResult,
   LogMatch,
+  ObservedAnnouncement,
   RegistryEntries,
   ScannerSet,
   SchemeBatch,
@@ -37,6 +38,7 @@ export {
   decodeAnnouncementLog,
   decodeStealthMetaAddressResult,
   encodeAnnounce,
+  encodeAnnounceFor,
   encodeRegisterKeys,
   encodeStealthMetaAddressOf,
   erc20TransferMetadata,

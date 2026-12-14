@@ -84,13 +84,16 @@ describe('selectSuite never downgrades to classical schemeId 1 silently', () => 
   it('a malformed scheme 1 entry is never chosen and never turns into a throw', () => {
     const bad = new Uint8Array(66);
 
-    expect(selectSuite(entries([[3, MALFORMED_3], [1, bad]]))).toBeNull();
+    expect(() => selectSuite(entries([[3, MALFORMED_3], [1, bad]]))).toThrow(/does not decode/);
     expect(selectSuite(entries([[1, bad]]), undefined, { allowClassicalFallback: true })).toBeNull();
     expect(selectSuite(entries([[1, CLASSICAL.slice(0, 65)]]), undefined, { allowClassicalFallback: true })).toBeNull();
   });
 
-  it('malformed hybrid entry and no scheme 1: null, as before', () => {
-    expect(selectSuite(entries([[3, MALFORMED_3]]))).toBeNull();
+  it('malformed hybrid entry and no scheme 1: a broken entry is reported, not "no stealth address"', () => {
+    // external review point 3: a non-empty entry that fails decoding still counts as registered
+    expect(() => selectSuite(entries([[3, MALFORMED_3]]))).toThrowError(expect.objectContaining({ code: 'invalid-meta-address' }));
+    expect(selectSuite(entries([[3, new Uint8Array(0)]]))).toBeNull();
+    expect(selectSuite(entries([[3, null]]))).toBeNull();
   });
 
   it('the returned meta-address is a copy', () => {

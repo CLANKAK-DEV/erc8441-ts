@@ -23,7 +23,7 @@ What scheme 3 protects against a quantum attacker, and what it does not: [docs/P
 
 ## Verify your implementation in 60 seconds
 
-Needs Node 22.18 or later (the suite is TypeScript run directly by Node).
+Needs Node 22.18 or later to run the conformance suite, the benchmark and the scripts (they are TypeScript run directly by Node). The library itself (`dist/`) needs Node 20.19 or later, which is what `engines` in `package.json` says.
 
 ```shell
 git clone https://github.com/siriusthemaster/erc8441-ts && cd erc8441-ts
@@ -122,11 +122,11 @@ for (const log of logs) {
 | `encodeMetaAddress`, `decodeMetaAddress`, `metaAddressToUri`, `parseMetaAddressUri` | both | 1250-byte meta-address with full validation, including the FIPS 203 `ek` check |
 | `generateStealthAddress(meta)` | sender | one-time address, `epk \|\| ct`, view tag |
 | `createScanner`, `bindScanner` | recipient | cache `ek`, `dk` and keys once. `bindScanner` also checks the tracking key against the meta-address |
-| `scanAnnouncement`, `scanAnnouncements` | recipient | section 2.5, with every skip of section 2.7. Matches are deduplicated |
+| `scanAnnouncement`, `scanAnnouncements` | recipient | section 2.5, with every skip of section 2.7. Matches are deduplicated. A `schemeId` that is NaN, Infinity or a fraction is a skip, not a `RangeError` |
 | `checkStealthAddress`, `computeStealthKey` | recipient | the ERC-5564 methods of section 2.8 |
 | `spendKey(master, match)` | recipient | one-time key, verified against the matched address |
-| `encodeAnnounce`, `encodeRegisterKeys`, `encodeStealthMetaAddressOf`, `decodeStealthMetaAddressResult` | both | calldata for the canonical Announcer `0x55649E01B5Df198D18D95b5cc5051630cfD45564` and registry `0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538` |
-| `decodeAnnouncementLog` | recipient | `Announcement` log to fields. `null` for anything malformed |
+| `encodeAnnounce`, `encodeAnnounceFor`, `encodeRegisterKeys`, `encodeStealthMetaAddressOf`, `decodeStealthMetaAddressResult` | both | calldata for the canonical Announcer `0x55649E01B5Df198D18D95b5cc5051630cfD45564` and registry `0x6538E6bf4B0eBd30A8Ea093027Ac2422ce5d6538` |
+| `decodeAnnouncementLog(log, { announcer })` | recipient | `Announcement` log to fields. `null` for anything malformed. Pass `announcer` (the Announcer address) with the log's `address` to drop logs from any other contract that emits the same topic |
 | `nativeTransferMetadata`, `erc20TransferMetadata` | sender | ERC-5564 token metadata after the view tag |
 | `checkCachedMetaAddress(cached, fresh)` | sender | compare a cached meta-address with a fresh ERC-6538 read: `current`, `stale` (with the fresh one), `cleared` or `invalid` |
 | `createKeyHistory`, `scanKeyHistory` | recipient | scan every key generation ever registered under one `schemeId`, and flag a payment to an old one as `stale` |
@@ -137,6 +137,10 @@ for (const log of logs) {
 | `discoveryPrivacy(schemeId)`, `CLASSICAL_ONLY_NOTE` | both | what protects discovery under a scheme (`hybrid` or `classical-only`). `spendingPostQuantum` is always `false` |
 | `checkRecipientPoisoning(recipient, getCode)`, `classifyRecipientCode`, `parseDelegation`, `getCodeFromProvider`, `KNOWN_POISONING_DELEGATES` | sender | EIP-7702 address poisoning check: read `eth_getCode` before showing a recipient from history and warn when it delegates (`0xef0100` and delegate) to a known poisoning delegate |
 | `paymentTotal`, `cycleTotal`, `eip7976SignatureFloorGas`, leanSPHINCS estimate constants | both | estimates only: unaggregated leanSPHINCS spend calldata-floor gas from qu0b on ethereum/pm#2328, kept apart from measured receipts |
+
+`encodeAnnounce` and `encodeAnnounceFor` refuse what no scanner could find: under schemeId 3 an `ephemeralPubKey` that is not 1121 bytes with a valid compressed `epk`, or empty `metadata`. A truncated `epk || ct` or a missing view tag would make the payment undiscoverable, and a sender only learns that after paying. `encodeAnnounceFor(generated)` builds the call from what `generateStealthAddress` returned.
+
+Metadata is unauthenticated (ERC-8441 Section 3). Anyone can copy a pending announcement, keep the epk, address and view tag, put another amount in the token metadata and land first. `scanLog` keeps every distinct metadata and caller seen for one address in `announcements`, sets `metadataConflict` when they differ, and leaves `metadata` as the first one seen. Take the amount and token from the chain, not from this field.
 
 Errors are `StealthError` with a stable `code`. Malformed announcements are never errors: they are skips. Malformed caller keys always are.
 
@@ -285,6 +289,7 @@ No network and no secrets. The suite is 198 tests across 17 files. Each file map
 | `tests/agility.test.ts` | none in `tests/vectors/`. Live construction of the pluggable KEM interface, suite registration, and an end-to-end swap to ML-KEM-1024 (not part of ERC-8441) |
 | `tests/coverage.test.ts` | `section-1.json` and `section-2.json`: fails if any official vector row is not exercised by name (29 of 29) |
 | `tests/poisoning.test.ts` | `poisoning.json`: 8 EIP-7702 code cases (P-01 to P-08: plain EOA, both listed delegates, an unlisted delegate, contract code, short, long and wrong-version designators), plus an EIP-1193 `eth_getCode` mock |
+| `tests/external-review.test.ts` | none in `tests/vectors/`. One describe per point of the 14 December 2026 external review by SergeevDmitry: announce calldata checks, metadata and caller per address, broken hybrid entries, `esk` by rejection sampling, `schemeId` from JSON, the MUSTs of Section 2.8, confirmed depth, and a zero stealth key |
 | `tests/privacy.test.ts` | none in `tests/vectors/`. Scheme 3 default, scheme 1 fallback with the `classical-only discovery privacy` note, and no PQ spending claim |
 
 `tests/vectors/` holds copies. `section-*.json` come from `ethereum/ERCs` `assets/erc-8441/vectors` (CC0). `ml-kem-768-acvp.json` is the subset of NIST ACVP-Server data vendored by the Rust reference's `vectors/tier1`. `retired-suite.json` pins a deterministic late schemeId 3 payment. `stale-meta.json` pins a payment to a rotated-away meta-address. `poisoning.json` pins EIP-7702 code cases for the two delegates from the Ethereum Magicians report. `erc8543-backup.json` copies the ERC-8543 test cases from `ethereum/ERCs` PR 2313 (CC0) and adds this package's scheme 3 outputs for the same seed.
@@ -348,9 +353,9 @@ A sender picks the recipient's schemeId from a fresh ERC-6538 read. If a hybrid 
 
 1. Walk the sender's preference list of hybrid suites. Skipping one hybrid suite for the next is allowed: an empty entry or a malformed one is passed over.
 2. The first hybrid suite with a valid entry wins.
-3. If the recipient published a hybrid entry and none of them is valid, `selectSuite` throws `downgrade-refused` instead of returning the schemeId 1 entry.
+3. If the recipient published a hybrid entry and none of them is valid, `selectSuite` throws `downgrade-refused` instead of returning the schemeId 1 entry, or `invalid-meta-address` when there is no usable schemeId 1 entry either. A non-empty hybrid entry that fails decoding counts as registered, so a wallet can say that the entry is broken instead of that the recipient has no stealth address.
 4. schemeId 1 is returned only when the caller passes `{ allowClassicalFallback: true }`. The wallet should then show the payment as "classical-only discovery privacy".
-5. A recipient with no hybrid entry and no opt-in gets `null`: the sender decides, the library never downgrades on its own.
+5. A recipient with no hybrid entry (absent or empty) and no opt-in gets `null`: the sender decides, the library never downgrades on its own.
 
 ```ts
 import { selectSuite, CLASSICAL_SCHEME_ID } from 'erc8441-ts';
@@ -363,6 +368,8 @@ if (any?.suite === null && any.schemeId === CLASSICAL_SCHEME_ID) {
 ```
 
 Recipient side, `scanWithCursors(set, cursors, read)` keeps one block cursor per schemeId. A failed read or a throwing scanner for one scheme keeps that scheme's cursor where it was and reports it in `errors`, while the other schemes advance, so a retry never skips announcements and a broken scheme 1 reader never stalls scheme 3.
+
+The cursor moves to `toBlock + 1` whatever the reader returns. A reader that goes up to the chain head can lose an announcement to a reorg: if it lands in a replacement block below the cursor it is never scanned. Make the reader stop at a confirmed depth, for example `toBlock: confirmedHead(head, confirmations)`, or at the finalized block.
 
 This rule is proposed for ERC-8441 Section 2.3 (sender choice of schemeId); see the discussion on [Ethereum Magicians](https://ethereum-magicians.org/t/erc-8441-hybrid-post-quantum-stealth-address-scheme/29923).
 
@@ -464,6 +471,12 @@ What this does not claim:
 - Spending keys remain secp256k1, as the ERC specifies. This is not a claim of quantum-safe spending.
 - These results are from the fixtures and official vectors vendored in `tests/vectors/`. They are not a live-network survey.
 - Byte-for-byte agreement with a future Rust or TypeScript revision is not guaranteed if those references change. Re-run the suite against updated fixtures if they do.
+
+## Acknowledgements
+
+- SergeevDmitry: the external review of 14 December 2026. He found that `encodeAnnounce` accepted a truncated `epk` or empty metadata, that the first announcement for an address hides later metadata, that a broken scheme 3 entry looked like no entry, that `esk` did not follow the section 2.4 draw, that a `schemeId` of NaN threw, that some MUSTs are not reached by the conformance runner, that a reorg can hide an announcement behind a cursor, and a zero stealth key. Each is fixed or answered in the changelog.
+- Not covered by that review, and so not covered here either: timing of the noble code paths, the spend route after a CRQC, and the ERC-8499 and ERC-8543 modules and the poisoning module.
+- namnc, Pierre and kassandra.eth: ERC-8441 and its official vectors.
 
 ## License
 
