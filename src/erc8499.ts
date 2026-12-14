@@ -7,9 +7,15 @@ import { concatBytes, utf8ToBytes } from './bytes.ts';
 import { StealthError } from './errors.ts';
 
 /**
- * ERC-8499 (Hash-Based Key Derivation from BIP-39), the parts this package needs: the root secret `R`
- * of a phrase and application secrets under it. Hash functions only: no BIP-32 and no elliptic
- * curve, so a quantum break of the phrase's ECDSA keys reveals nothing derived here.
+ * ERC-8499 (Hash-Based Key Derivation from BIP-39) as merged with sub-roots (ethereum/ERCs PR 2370,
+ * merge 5653da1b, 15 Dec 2026): the root secret `R` of a phrase, sub-roots `K` under it, the
+ * fingerprint of a sub-root, and stateless seeds, stateful seeds and application secrets under a
+ * sub-root. Hash functions only: no BIP-32 and no elliptic curve, so a quantum break of the phrase's
+ * ECDSA keys reveals nothing derived here.
+ *
+ * Breaking change against earlier drafts (and against erc8441-ts 0.2.x): every seed and secret is
+ * derived from a sub-root, never from `R` directly. For the same phrase `S` and `R` are unchanged and
+ * every seed, secret and fingerprint differs. See docs/ERC-8499-SUBROOTS.md.
  *
  * Only the English wordlist is supported, which ERC-8499 allows.
  */
@@ -78,18 +84,26 @@ export function erc8499Info(purpose: number, account: number, length: number, na
   return concatBytes(head, name, tail);
 }
 
-/** `secret = HKDF-Expand(R, 0x03 || be32(account) || be16(L) || len8(label) || label, L)`. Secret. */
-export function erc8499AppSecret(root: Uint8Array, label: string, account = 0, length = 32): Uint8Array {
-  assertRoot(root);
+/**
+ * `secret = HKDF-Expand(K, 0x03 || be32(account) || be16(L) || len8(label) || label, L)`. Secret.
+ *
+ * `subRoot` MUST be a sub-root (`erc8499SubRoot`): the chain's, or one under the application's own
+ * label. ERC-8499 forbids deriving a secret from a root directly. The bytes cannot tell the two apart,
+ * so passing `R` silently gives the value of earlier drafts.
+ */
+export function erc8499AppSecret(subRoot: Uint8Array, label: string, account = 0, length = 32): Uint8Array {
+  assertRoot(subRoot);
 
   const info = erc8499Info(ERC8499_PURPOSE_APP_SECRET, account, length, utf8ToBytes(label));
 
-  return expand(sha512, root, info, length);
+  return expand(sha512, subRoot, info, length);
 }
 
-/** Purpose byte of a sub-root, as proposed in ethereum/ERCs PR 2370 (draft, not yet merged into ERC-8499). */
+/** Purpose byte of a sub-root (ERC-8499 with sub-roots, ethereum/ERCs PR 2370). */
 export const ERC8499_PURPOSE_SUB_ROOT = 0x04;
-/** The chain label of every EVM chain in ERCs PR 2370, whatever its chain ID. */
+/** Purpose byte of a sub-root's fingerprint (ERCs PR 2370 head 2f158bcd). */
+export const ERC8499_PURPOSE_FINGERPRINT = 0x05;
+/** The chain label of every EVM chain, whatever its chain ID. */
 export const ERC8499_EVM_CHAIN_LABEL = 'slip44:60';
 const CHAIN_PREFIX = 'slip44:';
 
@@ -100,7 +114,7 @@ export function isErc8499ChainLabel(label: string): boolean {
   return /^(0|[1-9][0-9]*)$/.test(n) && Number(n) < 2 ** 31;
 }
 
-/** `info = 0x04 || be16(64) || len8(label) || label`, the info of a sub-root (ERCs PR 2370). No account. */
+/** `info = 0x04 || be16(64) || len8(label) || label`, the info of a sub-root. No account. */
 export function erc8499SubRootInfo(label: string): Uint8Array {
   if (!/^[\x21-\x7e]{1,255}$/.test(label)) {
     throw new StealthError('invalid-length', 'ERC-8499 sub-root label must be 1 to 255 printable ASCII bytes without space');
@@ -113,8 +127,7 @@ export function erc8499SubRootInfo(label: string): Uint8Array {
 }
 
 /**
- * `K = HKDF-Expand(parent, 0x04 || be16(64) || len8(label) || label, 64)`, a sub-root as proposed in
- * ethereum/ERCs PR 2370. `parent` is a root or a sub-root. Pass `parentIsRoot = false` when deriving a
+ * `K = HKDF-Expand(parent, 0x04 || be16(64) || len8(label) || label, 64)`, a sub-root (ERC-8499). `parent` is a root or a sub-root. Pass `parentIsRoot = false` when deriving a
  * nested sub-root: a chain label is refused there. Secret.
  */
 export function erc8499SubRoot(parent: Uint8Array, label: string, parentIsRoot = true): Uint8Array {
@@ -131,12 +144,47 @@ export function erc8499StatelessSeed(subRoot: Uint8Array, keyType: string, lengt
   return expand(sha512, subRoot, erc8499Info(ERC8499_PURPOSE_STATELESS, account, length, utf8ToBytes(keyType)), length);
 }
 
+/**
+ * `seed = HKDF-Expand(K, 0x02 || be32(account) || be16(L) || len8(t) || t || context || instance, L)`,
+ * the optional stateful seed. `context` and `instance` are 32 bytes each. Secret.
+ */
+export function erc8499StatefulSeed(subRoot: Uint8Array, keyType: string, context: Uint8Array, instance: Uint8Array, length = 32, account = 0): Uint8Array {
+  assertRoot(subRoot);
+  if (context.length !== 32 || instance.length !== 32) {
+    throw new StealthError('invalid-length', 'ERC-8499 context and instance must be 32 bytes each');
+  }
+  return expand(sha512, subRoot, erc8499Info(ERC8499_PURPOSE_STATEFUL, account, length, utf8ToBytes(keyType), concatBytes(context, instance)), length);
+}
+
+/**
+ * `fingerprint = HKDF-Expand(K, 0x05 || be16(4), 4)`, 8 hex digits. Derived from a sub-root, never from a
+ * root. Show it with the sub-root's label. Not secret, but a passphrase guess can be tested against it.
+ */
+export function erc8499Fingerprint(subRoot: Uint8Array): string {
+  assertRoot(subRoot);
+  const fp = expand(sha512, subRoot, Uint8Array.of(ERC8499_PURPOSE_FINGERPRINT, 0x00, 0x04), 4);
+  return Array.from(fp, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** The sub-root of a chain (default every EVM chain, `slip44:60`) straight from a phrase. Secret. */
+export function erc8499ChainSubRoot(phrase: string, passphrase = '', label: string = ERC8499_EVM_CHAIN_LABEL): Uint8Array {
+  if (!isErc8499ChainLabel(label)) {
+    throw new StealthError('invalid-key', 'expected a chain label slip44:<coin type>');
+  }
+  const root = erc8499Root(phrase, passphrase);
+  try {
+    return erc8499SubRoot(root, label);
+  } finally {
+    root.fill(0);
+  }
+}
+
 function hkdfExtract(ikm: Uint8Array): Uint8Array {
   return extract(sha512, ikm, utf8ToBytes(ERC8499_SALT));
 }
 
 function assertRoot(root: Uint8Array): void {
   if (root.length !== ERC8499_ROOT_LENGTH) {
-    throw new StealthError('invalid-length', 'ERC-8499 root must be 64 bytes');
+    throw new StealthError('invalid-length', 'ERC-8499 root or sub-root must be 64 bytes');
   }
 }
