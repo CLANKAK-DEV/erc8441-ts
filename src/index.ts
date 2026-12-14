@@ -101,6 +101,12 @@ export type { BackupCheck } from './backup-check.ts';
 export {
   erc8499AppSecret,
   erc8499Info,
+  erc8499StatelessSeed,
+  erc8499SubRoot,
+  erc8499SubRootInfo,
+  isErc8499ChainLabel,
+  ERC8499_EVM_CHAIN_LABEL,
+  ERC8499_PURPOSE_SUB_ROOT,
   erc8499RandomRoot,
   erc8499Root,
   ERC8499_PURPOSE_APP_SECRET,

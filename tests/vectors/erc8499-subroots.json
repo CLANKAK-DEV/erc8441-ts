@@ -1,0 +1,83 @@
+{
+  "description": "ERC-8499 sub-root vectors as proposed in ethereum/ERCs PR 2370 (draft, author danroc). Copied from the PR's Test Cases at head a6e9dd99 (14 Dec 2026). The derivation and every value are unchanged since dc736dbe (11 Dec 2026). Not yet merged: the vectors in erc8499.json (ERC-8499 on master) stay the reference until it is.",
+  "source": "https://github.com/ethereum/ERCs/pull/2370/commits/a6e9dd99958872119d2cbacd3559bbd4ea163ba0",
+  "statelessKeyType": "example.org/stateless/v1",
+  "appLabel": "example.app.gas",
+  "subRootInfoSlip44_60": "04004009736c697034343a3630",
+  "cases": [
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+      "passphrase": "",
+      "R": "31a48aa502c800ed2e98d6ea19e8121861876ac755601b53f3772c4c910cc292e8f1650268f6df3f7b7f030536b6b4e55a13b0d673b24e7e6a8fdecb9c5854ed",
+      "subRoot60": "99961f5f5b52040fab6346b0411fb55c222625c16216dc0af03972f65f8aa31ce058d927ede2ce15a4551a95fcc43bd8faa33d9e081aaa9c0ae26ce05381b3da",
+      "stateless0": "c20922e8913e3aa901dc7a1519ca4be49160aa36f61f0b7e9c3c68a16df60163",
+      "stateless1": "40656543f67a469ae218bcd1a6e4c7f01277e504a59ef60f6bb59529c4688a82",
+      "appSecret0": "fc40b85c85a3e541dd015ef4fc581e9b967269207b112318ad943d87a1ac2740",
+      "appSecretL48": "85144fa56d1084b31d5b5921e4e03d91a362bf0dd5c13ad007b30d08513575130494d94ace2260d7244efcc0a16cbfc6"
+    },
+    {
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+      "passphrase": "TREZOR",
+      "R": "36115dbd5c9909f705901905fdfcd5b59af8a03773b107a4cbc01de190810425edabf87db6ceaebf3684dbfaf5ea46ec34d2b91a0d7661310b03b4ec1b5202bf",
+      "subRoot60": "8d4f67a0c60ce63cf5a3e2d9a400015c59b0bf54af58e805f272bd37999246946f15e6edec5c773221ac8a24a9a3c65b8d13b6c2fb342da78134dc693f699b56",
+      "stateless0": "4db14aaad09c51d6f7071097048d659310241bda734335b1bac91444837a4e19",
+      "stateless1": "058d546181dc02c824bad485b7bf5b0e98086180b0017ab45c90e8eec8a5490b",
+      "appSecret0": "56db51a3fd756ac9b5e22af2e3283312d6a1782dad8d5803d4712f84295b0154"
+    },
+    {
+      "mnemonic": "legal winner thank year wave sausage worth useful legal winner thank yellow",
+      "passphrase": "TREZOR",
+      "R": "c9f92a198541dcb5caf89f801827ef3baa8aafadcd3cee67d973ddbced8edad230dd8e77b5d30e60650c5d6ac22328a701b0e87ef959ea6a78c7e170354c3fbf",
+      "subRoot60": "2f269fc00abd8560ca866958c30f3a4c3cb08cbc7b65b64b0fedcecfc0fef48c41ec27e4998f52fca730ae07d0921159a22b791c613c373d96c6c05f3c2c91c9",
+      "stateless0": "45069f570334098e7162983aaa3956e16e42d07eb5537d8796937fe381e3f01c",
+      "stateless1": "16617b12925265edc6fd9ea4e028db773fc8f20d3de32ca580a23ed074d040d9",
+      "appSecret0": "7abea034b3bb7bcfe25167cf83dfa2c4e42ca6bf25875baed7ccba1cb48041f2"
+    }
+  ],
+  "random": {
+    "ikm": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "subRoot60": "1d3cca3dc125d50f6fa929a8383497d36ae741e41c5751249914b34a186a3af478f7262f22079c6e13a7f51b488c2ded086d62dcbaa9fc1febe86563b0a64894",
+    "statelessMaxAccount": "7aab6048e4435735acf7fa96b6fc883ddd839b0d5300d80b8d57f4e61d66d692",
+    "appSecretMaxAccount": "705800123d6d38566da63453123afc90a214e8a477cf6b6ff7538bd39587987c"
+  },
+  "moreSubRoots": {
+    "slip44_0": "45f9bc74bcc3fb23b1cfdbc92fd39cc7e6998d345132f3353edb91580ca52dde3c620e7d09af1bdc884a3d11ec84d0bcbad08d88b990cbee6467b9044485402e",
+    "slip44_0Stateless0": "9b495b151b34d458eb93a7bf3d1461f8a7f97b9ea52e3f2da6ba86bc4b33b541",
+    "nestedLabel": "example.org/signer/v1",
+    "nested": "5741bfe923c24e4aeed1a2219dd06da437f3c877b27df2d186c0607947e1267187dceade3eefc558bb4fc81a5cd40fb7d1c02666532a03dfe42a934cc6e13c47",
+    "nestedStateless0": "1e3d4aabb236fe071f5d270297f496c407167e0e3c77282dd1179b3294ef1eca"
+  },
+  "slhDsa": [
+    [
+      "SLH-DSA-SHA2-128s",
+      48,
+      "4c89425b5d1703b7dd6a4a33907769279a5aa28eb7cf4457bf5d2e7ede6bf0c7"
+    ],
+    [
+      "SLH-DSA-SHA2-192s",
+      72,
+      "893945acfc52bb0093f3332dd6389a2271b9f1ff28e12cac2a1d4255e24f0dcaeb1976ae0bbf20cdd44296aa0c97b20c"
+    ],
+    [
+      "SLH-DSA-SHAKE-256s",
+      96,
+      "23a28171c4b254ee917a109cc56f6d4dc78c312cd21350238c5f8ffa34f92126fe7cec2c97029c5878b36621b57c6c42a076281c0656c118d9f7b6124bfb29b1"
+    ],
+    [
+      "SLH-DSA-SHAKE-128f",
+      48,
+      "85c956d5f315251ff74d2c0dcfe0df73fb0ad62a5253a510d0fa6a5176857d7a"
+    ]
+  ],
+  "fingerprint": "bfa2d783",
+  "rejectLabels": [
+    "",
+    "example.org/a b",
+    "a/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "slip44:",
+    "slip44:060",
+    "slip44:0x3c",
+    "slip44:2147483648",
+    "ethereum"
+  ]
+}
