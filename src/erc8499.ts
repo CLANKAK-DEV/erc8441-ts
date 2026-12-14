@@ -87,6 +87,50 @@ export function erc8499AppSecret(root: Uint8Array, label: string, account = 0, l
   return expand(sha512, root, info, length);
 }
 
+/** Purpose byte of a sub-root, as proposed in ethereum/ERCs PR 2370 (draft, not yet merged into ERC-8499). */
+export const ERC8499_PURPOSE_SUB_ROOT = 0x04;
+/** The chain label of every EVM chain in ERCs PR 2370, whatever its chain ID. */
+export const ERC8499_EVM_CHAIN_LABEL = 'slip44:60';
+const CHAIN_PREFIX = 'slip44:';
+
+/** True for `slip44:<coin type>`, the coin type in decimal without leading zeros and below 2^31. */
+export function isErc8499ChainLabel(label: string): boolean {
+  if (!label.startsWith(CHAIN_PREFIX)) return false;
+  const n = label.slice(CHAIN_PREFIX.length);
+  return /^(0|[1-9][0-9]*)$/.test(n) && Number(n) < 2 ** 31;
+}
+
+/** `info = 0x04 || be16(64) || len8(label) || label`, the info of a sub-root (ERCs PR 2370). No account. */
+export function erc8499SubRootInfo(label: string): Uint8Array {
+  if (!/^[\x21-\x7e]{1,255}$/.test(label)) {
+    throw new StealthError('invalid-length', 'ERC-8499 sub-root label must be 1 to 255 printable ASCII bytes without space');
+  }
+  if (!isErc8499ChainLabel(label) && !(label.indexOf('/') > 0)) {
+    throw new StealthError('invalid-key', 'ERC-8499 sub-root label must be slip44:<coin type> or definer/name');
+  }
+  const name = utf8ToBytes(label);
+  return concatBytes(Uint8Array.of(ERC8499_PURPOSE_SUB_ROOT, 0x00, 0x40, name.length), name);
+}
+
+/**
+ * `K = HKDF-Expand(parent, 0x04 || be16(64) || len8(label) || label, 64)`, a sub-root as proposed in
+ * ethereum/ERCs PR 2370. `parent` is a root or a sub-root. Pass `parentIsRoot = false` when deriving a
+ * nested sub-root: a chain label is refused there. Secret.
+ */
+export function erc8499SubRoot(parent: Uint8Array, label: string, parentIsRoot = true): Uint8Array {
+  assertRoot(parent);
+  if (!parentIsRoot && isErc8499ChainLabel(label)) {
+    throw new StealthError('invalid-key', 'ERC-8499 chain label is only allowed directly under a root');
+  }
+  return expand(sha512, parent, erc8499SubRootInfo(label), ERC8499_ROOT_LENGTH);
+}
+
+/** `seed = HKDF-Expand(K, 0x01 || be32(account) || be16(L) || len8(t) || t, L)`, a stateless seed under a sub-root. Secret. */
+export function erc8499StatelessSeed(subRoot: Uint8Array, keyType: string, length: number, account = 0): Uint8Array {
+  assertRoot(subRoot);
+  return expand(sha512, subRoot, erc8499Info(ERC8499_PURPOSE_STATELESS, account, length, utf8ToBytes(keyType)), length);
+}
+
 function hkdfExtract(ikm: Uint8Array): Uint8Array {
   return extract(sha512, ikm, utf8ToBytes(ERC8499_SALT));
 }
