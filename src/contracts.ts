@@ -1,11 +1,12 @@
 import { keccak_256 } from '@noble/hashes/sha3.js';
 
 import { address, addressBytes20, bytes, decodeBytesAt, encodeCall, uint256 } from './abi.ts';
-import { bigIntToBytes, bytesToBigInt, concatBytes, fromHex, toHex, utf8ToBytes, type Hex } from './bytes.ts';
-import { checksumAddress } from './curve.ts';
-import { SCHEME_ID } from './constants.ts';
+import { bigIntToBytes, bytesEqual, bytesToBigInt, concatBytes, fromHex, toHex, utf8ToBytes, type Hex } from './bytes.ts';
+import { checksumAddress, parseCompressedPoint } from './curve.ts';
+import { POINT_LENGTH, SCHEME_ID } from './constants.ts';
 import { StealthError } from './errors.ts';
 import { decodeMetaAddress, type MetaAddress } from './meta.ts';
+import type { GeneratedStealthAddress } from './sender.ts';
 import { SCHEME_3, suiteFor, type HybridSuite } from './suite.ts';
 
 /** `keccak256("Announcement(uint256,address,address,bytes,bytes)")` */
@@ -23,16 +24,65 @@ export type AnnouncementCall = {
   metadata: Uint8Array;
 };
 
-/** Calldata for `announce(uint256 schemeId, address stealthAddress, bytes ephemeralPubKey, bytes metadata)`. */
+/**
+ * Calldata for `announce(uint256 schemeId, address stealthAddress, bytes ephemeralPubKey, bytes metadata)`.
+ *
+ * This is the call a sender makes right before paying, so it refuses what no scanner could find:
+ * a `schemeId` that is not a non-negative safe integer, an empty `metadata` (the view tag is
+ * `metadata[0]`, every scanner skips an announcement without it), and for a registered hybrid
+ * suite an `ephemeralPubKey` of the wrong length (1121 bytes under schemeId 3) or whose first 33
+ * bytes are not a compressed secp256k1 point. Throws `StealthError`. See
+ * {@link encodeAnnounceFor} to build the call from a `GeneratedStealthAddress`.
+ */
 export function encodeAnnounce(call: AnnouncementCall): Hex {
+  const schemeId = call.schemeId ?? SCHEME_ID;
+
+  if (!Number.isSafeInteger(schemeId) || schemeId < 0) {
+    throw new StealthError('invalid-suite', 'schemeId must be a non-negative safe integer');
+  }
+
+  if (call.metadata.length === 0) {
+    throw new StealthError('invalid-length', 'metadata is empty: metadata[0] is the view tag, and scanners skip an announcement without it');
+  }
+
+  const suite = suiteFor(schemeId);
+
+  if (suite !== undefined) {
+    if (call.ephemeralPubKey.length !== suite.ephemeralPubKeyLength) {
+      throw new StealthError('invalid-length', `ephemeralPubKey must be ${suite.ephemeralPubKeyLength} bytes (epk || ct) under schemeId ${schemeId}, got ${call.ephemeralPubKey.length}`);
+    }
+
+    if (parseCompressedPoint(call.ephemeralPubKey.slice(0, POINT_LENGTH)) === null) {
+      throw new StealthError('invalid-point', 'the first 33 bytes of ephemeralPubKey are not a compressed secp256k1 point');
+    }
+  }
+
   return toHex(
     encodeCall('announce(uint256,address,bytes,bytes)', [
-      uint256(BigInt(call.schemeId ?? SCHEME_ID)),
+      uint256(BigInt(schemeId)),
       address(call.stealthAddress),
       bytes(call.ephemeralPubKey),
       bytes(call.metadata),
     ]),
   );
+}
+
+/**
+ * Calldata for `announce` built from what `generateStealthAddress` returned, so the address, the
+ * `epk || ct` and the view tag cannot be mixed up. `tokenMetadata` is the optional ERC-5564 part
+ * that follows the view tag, for example `nativeTransferMetadata(generated.viewTag, amount).slice(1)`.
+ */
+export function encodeAnnounceFor(
+  generated: GeneratedStealthAddress,
+  tokenMetadata: Uint8Array = new Uint8Array(0),
+  schemeId: number = SCHEME_ID,
+): Hex {
+  return encodeAnnounce({
+    schemeId,
+    stealthAddress: generated.stealthAddress,
+    ephemeralPubKey: generated.ephemeralPubKey,
+    metadata: concatBytes(Uint8Array.of(generated.viewTag), tokenMetadata),
+  });
 }
 
 /**
@@ -81,6 +131,8 @@ export function erc20TransferMetadata(tag: number, token: string | Uint8Array, a
 }
 
 export type AnnouncementLog = {
+  /** The contract that emitted the log, only when the input log carried `address`. */
+  emitter?: Hex;
   schemeId: bigint;
   stealthAddress: Hex;
   caller: Hex;
@@ -97,10 +149,24 @@ function topicAddress(topic: string): Hex | null {
 /**
  * Decode an `Announcement` log. `null` for any other event or a malformed log, so a log scan skips
  * it. This reads the log only: it does not check the scheme or the lengths (use `scanAnnouncement`).
+ *
+ * Any contract can emit an event with this topic, so a reader that does not filter by emitter will
+ * scan logs from contracts that are not the Announcer. Pass `{ announcer }` (for example
+ * `ANNOUNCER`) with the log's `address`: a log from another contract, or without an `address`,
+ * gives `null`. Without the option the log's `address` is still returned as `emitter` when present.
  */
-export function decodeAnnouncementLog(log: { topics: readonly string[]; data: string }): AnnouncementLog | null {
+export function decodeAnnouncementLog(
+  log: { topics: readonly string[]; data: string; address?: string },
+  options: { announcer?: string | Uint8Array } = {},
+): AnnouncementLog | null {
   try {
     if (log.topics.length !== 4 || log.topics[0]!.toLowerCase() !== ANNOUNCEMENT_TOPIC) {
+      return null;
+    }
+
+    const emitter = log.address === undefined ? undefined : addressBytes20(log.address);
+
+    if (options.announcer !== undefined && (emitter === undefined || !bytesEqual(emitter, addressBytes20(options.announcer)))) {
       return null;
     }
 
@@ -113,6 +179,7 @@ export function decodeAnnouncementLog(log: { topics: readonly string[]; data: st
     }
 
     return {
+      ...(emitter === undefined ? {} : { emitter: checksumAddress(emitter) }),
       schemeId: bytesToBigInt(fromHex(log.topics[1]!)),
       stealthAddress,
       caller,

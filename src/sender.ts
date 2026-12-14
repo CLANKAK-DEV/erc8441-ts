@@ -1,8 +1,6 @@
-import { secp256k1 } from '@noble/curves/secp256k1.js';
-
 import { assertLength, concatBytes, type Hex } from './bytes.ts';
 import { hybridCombine } from './combiner.ts';
-import { assertScalar, ecdhX, publicKeyOf } from './curve.ts';
+import { assertScalar, ecdhX, publicKeyOf, randomScalar } from './curve.ts';
 import { StealthError } from './errors.ts';
 import { decodeMetaAddress, type MetaAddress } from './meta.ts';
 import { viewTag } from './offset.ts';
@@ -55,7 +53,8 @@ function announceOnce(
 
 /**
  * ERC-8441 section 2.4 / ERC-5564 `generateStealthAddress` for a 1250-byte meta-address. Fresh
- * `esk` and fresh encapsulation randomness come from the platform CSPRNG for every call. If
+ * `esk` (32 random bytes, drawn again until they form a valid scalar, as section 2.4 says) and fresh
+ * encapsulation randomness come from the platform CSPRNG for every call. If
  * `H(ss)` fails its range check (probability below 2^-127) both are drawn again.
  */
 export function generateStealthAddress(
@@ -79,7 +78,7 @@ export function generateStealthAddress(
   }
 
   for (let draw = 0; draw < MAX_DRAWS; draw++) {
-    const generated = announceOnce(meta, secp256k1.utils.randomSecretKey(), undefined, suite);
+    const generated = announceOnce(meta, randomScalar(), undefined, suite);
 
     if (generated !== null) {
       return generated;

@@ -24,9 +24,28 @@ export type Scanner = {
   suite?: HybridSuite;
 };
 
+/**
+ * A `schemeId` as a bigint, or `null` when it is not a uint256: NaN, Infinity, a fraction, a negative
+ * or an unsafe integer number, or a bigint outside 0 to 2^256 - 1. Values that come from JSON can
+ * be any of these, so scanning treats them as a skip instead of letting `BigInt()` throw.
+ */
+export function normalizeSchemeId(value: unknown): bigint | null {
+  if (typeof value === 'bigint') {
+    return value >= 0n && value < 1n << 256n ? value : null;
+  }
+
+  if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) {
+    return BigInt(value);
+  }
+
+  return null;
+}
+
 export type AnnouncementFields = {
-  /** Only checked when present: anything other than the scanner's `schemeId` is skipped. */
+  /** Only checked when present: anything other than the scanner's `schemeId` (or a value that is not a uint256) is skipped. */
   schemeId?: number | bigint;
+  /** The `caller` topic of the log, when known. Kept per match so a wallet can see who announced. */
+  caller?: string | Uint8Array;
   stealthAddress: string | Uint8Array;
   /** `epk || ct`, 1121 bytes. */
   ephemeralPubKey: Uint8Array;
@@ -119,14 +138,22 @@ export function sharedSecretOf(scanner: Scanner, ephemeralPubKey: Uint8Array): U
  * ERC-8441 section 2.5 for one announcement. Returns the match, or `null` for every skip in
  * section 2.7: wrong scheme, wrong lengths, invalid `epk`, empty metadata, view tag mismatch,
  * failed range check, or an announced address that differs from the derived one.
- * It reads only `metadata[0]`; later metadata bytes never cause a skip.
+ * It reads only `metadata[0]`; later metadata bytes never cause a skip. It never throws for a
+ * well-typed announcement: a `schemeId` that is NaN, Infinity or a fraction is a skip.
+ *
+ * Metadata is unauthenticated. Anyone can copy a pending announcement and change everything after
+ * the view tag, so never show an amount from `metadata` as a fact (see {@link scanLog}).
  */
 export function scanAnnouncement(scanner: Scanner, announcement: AnnouncementFields): Match | null {
   const announced = addressBytes(announcement.stealthAddress);
 
   const { schemeId } = announcement;
 
-  if ((schemeId !== undefined && BigInt(schemeId) !== BigInt((scanner.suite ?? SCHEME_3).schemeId)) || announced === null) {
+  if (schemeId !== undefined && normalizeSchemeId(schemeId) !== BigInt((scanner.suite ?? SCHEME_3).schemeId)) {
+    return null;
+  }
+
+  if (announced === null) {
     return null;
   }
 
@@ -149,7 +176,11 @@ export function scanAnnouncement(scanner: Scanner, announcement: AnnouncementFie
   return { stealthAddress: derived, sharedSecret };
 }
 
-/** Scan many announcements, deduplicating matches by stealth address (replays are permissionless). */
+/**
+ * Scan many announcements, deduplicating matches by stealth address (replays are permissionless).
+ * The first announcement wins and its metadata is not authenticated: use `scanLog` when you need
+ * every metadata and caller seen for one address.
+ */
 export function scanAnnouncements(scanner: Scanner, announcements: Iterable<AnnouncementFields>): Match[] {
   const seen = new Set<string>();
   const matches: Match[] = [];

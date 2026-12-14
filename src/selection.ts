@@ -1,8 +1,9 @@
+import { bytesEqual, type Hex } from './bytes.ts';
 import { POINT_LENGTH } from './constants.ts';
-import { parseCompressedPoint } from './curve.ts';
+import { checksumAddress, parseCompressedPoint } from './curve.ts';
 import { StealthError } from './errors.ts';
 import { decodeMetaAddress } from './meta.ts';
-import { scanAnnouncement, type AnnouncementFields, type Match, type Scanner } from './scanner.ts';
+import { addressBytes, normalizeSchemeId, scanAnnouncement, type AnnouncementFields, type Match, type Scanner } from './scanner.ts';
 import { SCHEME_3, type HybridSuite } from './suite.ts';
 
 /**
@@ -47,6 +48,11 @@ function isClassicalMetaAddress(value: Uint8Array): boolean {
  * malformed one) and a schemeId 1 entry makes this throw `downgrade-refused` instead of quietly
  * paying with classical privacy; a recipient with no hybrid entry at all gives `null`.
  *
+ * A non-empty hybrid entry that fails decoding still counts as registered. If nothing usable is
+ * left (no valid later hybrid suite and no schemeId 1 entry to refuse), this throws
+ * `invalid-meta-address` so a wallet can say "this entry is broken" instead of "no stealth address".
+ * Only an absent or empty entry gives `null`.
+ *
  * This only helps a sender that reads the registry. A copy cached earlier is not invalidated by a
  * clear, so recipients keep scanning retired suites (see {@link createScannerSet}).
  */
@@ -80,6 +86,10 @@ export function selectSuite(entries: RegistryEntries, preference: readonly Hybri
   const classical = entries.get(CLASSICAL_SCHEME_ID);
 
   if (classical === null || classical === undefined || classical.length === 0 || !isClassicalMetaAddress(classical)) {
+    if (hybridPublished) {
+      throw new StealthError('invalid-meta-address', 'the recipient registered a hybrid entry that does not decode, and there is no other usable entry');
+    }
+
     return null;
   }
 
@@ -118,32 +128,62 @@ export function createScannerSet(scanners: readonly Scanner[]): ScannerSet {
   return set;
 }
 
+/** One announcement that matched a stealth address: its metadata and, when known, the caller. */
+export type ObservedAnnouncement = { metadata: Uint8Array; caller?: Hex };
+
 export type LogMatch = {
   /** The `schemeId` the announcement carried, which picked the scanner. */
   schemeId: number;
   match: Match;
-  /** The announcement's `metadata`: view tag, then optional ERC-5564 token metadata. */
+  /**
+   * The `metadata` of the FIRST announcement seen for this address: view tag, then optional
+   * ERC-5564 token metadata. It is unauthenticated, so it is not proof of an amount or a token.
+   */
   metadata: Uint8Array;
+  /**
+   * Every distinct (metadata, caller) pair seen for this address in log order, the first one
+   * included. Anyone can copy a pending announcement, keep the epk, address and view tag, and land
+   * first with other metadata (ERC-8441 section 3: metadata is unauthenticated).
+   */
+  announcements: ObservedAnnouncement[];
+  /** True when more than one distinct metadata was seen for this address. Show no amount from metadata then. */
+  metadataConflict: boolean;
 };
+
+function callerOf(caller: string | Uint8Array | undefined): Hex | undefined {
+  if (caller === undefined) {
+    return undefined;
+  }
+
+  const bytes = addressBytes(caller);
+
+  return bytes === null ? undefined : checksumAddress(bytes);
+}
 
 /**
  * Scan announcements (for example from `decodeAnnouncementLog`) with a scanner set. Each
  * announcement is processed only under the scanner for the `schemeId` it carries (section 2.3).
  * Announcements without a `schemeId`, or with one the set does not hold, are skipped. Matches come
- * back in log order, deduplicated per `schemeId` and stealth address.
+ * back in log order, deduplicated per `schemeId` and stealth address. A repeat of an address is not
+ * dropped silently: its metadata and caller are added to `announcements` and `metadataConflict`
+ * says whether they differ. `metadata` stays the first one seen. Whatever the metadata says, take
+ * the real amount and token from the chain (the transfer, the balance), never from this field.
+ *
+ * Filter logs by the Announcer contract address before this (see `decodeAnnouncementLog`'s
+ * `announcer` option): a scan cannot tell whose contract emitted the log.
  */
 export function scanLog(set: ScannerSet, announcements: Iterable<AnnouncementFields>): LogMatch[] {
-  const seen = new Set<string>();
+  const seen = new Map<string, LogMatch>();
   const out: LogMatch[] = [];
 
   for (const announcement of announcements) {
-    const { schemeId } = announcement;
+    const normalized = normalizeSchemeId(announcement.schemeId);
 
-    if (schemeId === undefined || BigInt(schemeId) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    if (normalized === null || normalized > BigInt(Number.MAX_SAFE_INTEGER)) {
       continue;
     }
 
-    const id = Number(schemeId);
+    const id = Number(normalized);
     const scanner = set.get(id);
     const match = scanner === undefined ? null : scanAnnouncement(scanner, announcement);
 
@@ -151,11 +191,21 @@ export function scanLog(set: ScannerSet, announcements: Iterable<AnnouncementFie
       continue;
     }
 
+    const caller = callerOf(announcement.caller);
+    const observed: ObservedAnnouncement = caller === undefined
+      ? { metadata: announcement.metadata.slice() }
+      : { metadata: announcement.metadata.slice(), caller };
     const key = `${id}:${match.stealthAddress}`;
+    const known = seen.get(key);
 
-    if (!seen.has(key)) {
-      seen.add(key);
-      out.push({ schemeId: id, match, metadata: announcement.metadata.slice() });
+    if (known === undefined) {
+      const entry: LogMatch = { schemeId: id, match, metadata: observed.metadata.slice(), announcements: [observed], metadataConflict: false };
+
+      seen.set(key, entry);
+      out.push(entry);
+    } else if (!known.announcements.some((other) => bytesEqual(other.metadata, observed.metadata) && other.caller === observed.caller)) {
+      known.announcements.push(observed);
+      known.metadataConflict = known.announcements.some((other) => !bytesEqual(other.metadata, known.metadata));
     }
   }
 
@@ -177,11 +227,31 @@ export type CursorScanResult = {
 };
 
 /**
+ * The highest block a reader should ask for: `head - confirmations`, never below 0. Pass this as
+ * `toBlock`'s ceiling in a {@link SchemeReader}. `scanWithCursors` moves a cursor to
+ * `toBlock + 1` whatever the reader returns, so a reader that goes up to the chain head can see
+ * an announcement land in a replacement block below the cursor after a reorg, and that
+ * announcement is then never scanned. Stop at a confirmed depth (finalized, or a number of blocks
+ * that fits the chain's reorg risk).
+ */
+export function confirmedHead(head: bigint, confirmations: bigint): bigint {
+  if (confirmations < 0n) {
+    throw new StealthError('invalid-length', 'confirmations cannot be negative');
+  }
+
+  return head > confirmations ? head - confirmations : 0n;
+}
+
+/**
  * Scan every suite in the set from its own cursor (pattern from z0r0z/tacit PR 263). Each scheme is
  * read and scanned independently: a failed read or a throwing scanner for one `schemeId` keeps
  * that scheme's cursor where it was and is reported in `errors`, while every other scheme
  * advances to `toBlock + 1`. A scheme only advances after its whole batch scanned cleanly, so a
  * retry never skips announcements. Schemes missing from `cursors` start at `startBlock`.
+ *
+ * The cursor moves to `toBlock + 1` whatever the reader returns. The reader should stop at a
+ * confirmed depth (see {@link confirmedHead}): after a reorg, an announcement in a replacement
+ * block below the cursor is never scanned.
  */
 export async function scanWithCursors(
   set: ScannerSet,
