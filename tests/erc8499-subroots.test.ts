@@ -72,4 +72,12 @@ describe('ERC-8499 sub-roots (ERCs PR 2370 draft vectors)', () => {
     expect(() => erc8499SubRoot(new Uint8Array(63), 'slip44:60')).toThrow(StealthError);
     expect(isErc8499ChainLabel('slip44:2147483647')).toBe(true);
   });
+
+  it('ERC-8543 E under the agreed sub-root erc-8543/registry (PR 2313 discussion), and the earlier E from the root', () => {
+    const R = erc8499Root(V.cases[0].mnemonic);
+    const K = erc8499SubRoot(R, V.erc8543E.subRootLabel);
+    expect(hex(K)).toBe(V.erc8543E.subRoot);
+    expect(hex(erc8499AppSecret(K, V.erc8543E.appLabel))).toBe(V.erc8543E.E);
+    expect(hex(erc8499AppSecret(R, V.erc8543E.appLabel))).toBe(V.erc8543E.EFromRoot);
+  });
 });

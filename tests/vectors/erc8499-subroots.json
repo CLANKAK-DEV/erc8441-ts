@@ -79,5 +79,13 @@
     "slip44:0x3c",
     "slip44:2147483648",
     "ethereum"
-  ]
+  ],
+  "erc8543E": {
+    "note": "ERC-8543 E under the sub-root and label z0r0z and johba37 agreed on in ethereum/ERCs PR 2313 (13 Dec 2026): sub-root erc-8543/registry directly under the root, application label PQRecoveryRegistry/E/v1. Not in either ERC text yet. Computed here and with an independent Python HKDF script. The earlier formula (from the root) stays for recovering existing registrations.",
+    "subRootLabel": "erc-8543/registry",
+    "appLabel": "PQRecoveryRegistry/E/v1",
+    "subRoot": "9aa22f97f732c748c7c142fdd2801c65e82fed49be8b14e949abb90697c1d29d3d15176b87338dc5a2c0e0aa7a82077ecaed27598698b54068df30d440c94c8a",
+    "E": "0e96084bb6ba9b8f457ec9b33fdaf57fcda6af4c8391e3156b8fb30b31a9a848",
+    "EFromRoot": "0ae173a017dd593faf18459dab3760d621fc287d88d613b5aaf6b10130bec678"
+  }
 }
