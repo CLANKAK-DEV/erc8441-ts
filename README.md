@@ -475,6 +475,7 @@ What this does not claim:
 ## Acknowledgements
 
 - SergeevDmitry: the external review of 14 December 2026. He found that `encodeAnnounce` accepted a truncated `epk` or empty metadata, that the first announcement for an address hides later metadata, that a broken scheme 3 entry looked like no entry, that `esk` did not follow the section 2.4 draw, that a `schemeId` of NaN threw, that some MUSTs are not reached by the conformance runner, that a reorg can hide an announcement behind a cursor, and a zero stealth key. Each is fixed or answered in the changelog.
+- Not covered by that review, and so not covered here either: timing of the noble code paths, the spend route after a CRQC, and the ERC-8499 and ERC-8543 modules and the poisoning module.
 - namnc, Pierre and kassandra.eth: ERC-8441 and its official vectors.
 
 ## License
