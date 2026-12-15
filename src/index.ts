@@ -171,3 +171,10 @@ export {
   pqClaimKey,
 } from './eip8141.ts';
 export type { Mldsa44FrameProof, PqFrameProof, PqFrameScheme } from './eip8141.ts';
+export {
+  EMPTY_CODE_HASH,
+  PQ_PARAM_SET_IDS,
+  assertVerifierPinned,
+  parseVerifierWord,
+} from './verifier-pin.ts';
+export type { PinnedVerifier, VerifierIo, VerifierKat, VerifierPin } from './verifier-pin.ts';
