@@ -1,0 +1,464 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/siriusthemaster/erc8441-ts/blob/main/conformance/spec-trace/schema.json",
+  "title": "erc8441-spec-trace/v1",
+  "description": "Step-by-step trace vectors for ERC-8441 (schemeId 3), ERC-5564 schemeId 1 and a draft ML-KEM-1024 suite. Every step is value = op(args, params); ops are defined in conformance/spec-trace/README.md and ops.ts. A vector with `base` starts from the replayed environment of that vector in the same file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "scheme",
+    "status",
+    "suite",
+    "description",
+    "ops",
+    "generated_by",
+    "counts",
+    "vectors"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "erc8441-spec-trace/v1"
+    },
+    "scheme": {
+      "enum": [
+        1,
+        3,
+        null
+      ],
+      "description": "ERC-5564 schemeId, null for the unassigned draft suite"
+    },
+    "status": {
+      "enum": [
+        "normative",
+        "draft"
+      ]
+    },
+    "draft_note": {
+      "type": "string"
+    },
+    "suite": {
+      "type": "object",
+      "required": [
+        "scheme_id",
+        "name",
+        "meta_address_length",
+        "ephemeral_pub_key_length"
+      ],
+      "properties": {
+        "scheme_id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "parameter_set": {
+          "enum": [
+            "ML-KEM-768",
+            "ML-KEM-1024"
+          ]
+        },
+        "combiner_domain": {
+          "type": "string"
+        },
+        "meta_address_length": {
+          "type": "integer"
+        },
+        "ephemeral_pub_key_length": {
+          "type": "integer"
+        }
+      }
+    },
+    "description": {
+      "type": "string"
+    },
+    "ops": {
+      "type": "string"
+    },
+    "generated_by": {
+      "type": "string"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "positive",
+        "negative",
+        "mismatch"
+      ],
+      "properties": {
+        "positive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "negative": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mismatch": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "vectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/vector"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "draft"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "draft_note"
+        ],
+        "properties": {
+          "scheme": {
+            "const": null
+          },
+          "draft_note": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^0x([0-9a-f]{2})*$"
+    },
+    "stepId": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.]+$"
+    },
+    "value": {
+      "description": "bytes as 0x lowercase hex, a byte (0 to 255), a check result, or null when the step failed",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/hex"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "op",
+        "args",
+        "value"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/stepId"
+        },
+        "op": {
+          "enum": [
+            "input",
+            "utf8",
+            "slice",
+            "concat",
+            "sha256",
+            "sha3_256",
+            "keccak256",
+            "byte_at",
+            "eq",
+            "neq",
+            "bytes.length_check",
+            "bytes.xor_byte",
+            "bytes.reverse",
+            "scalar.check",
+            "scalar.range_check",
+            "scalar.add_mod_n",
+            "scalar.mod_n",
+            "secp256k1.point_check",
+            "secp256k1.mul_g",
+            "secp256k1.ecdh_x",
+            "secp256k1.ecdh_compressed",
+            "secp256k1.ecdh_uncompressed",
+            "secp256k1.add_mul_g",
+            "secp256k1.decompress",
+            "eth.address",
+            "mlkem.ek_check",
+            "mlkem.keygen_internal.ek",
+            "mlkem.keygen_internal.dk",
+            "mlkem.encaps_internal.ct",
+            "mlkem.encaps_internal.ss",
+            "mlkem.decaps"
+          ]
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stepId"
+          }
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          }
+        },
+        "spec": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/value"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "input"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "args": {
+                "maxItems": 0,
+                "type": "array"
+              },
+              "value": {
+                "$ref": "#/$defs/hex"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "expect": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outcome"
+          ],
+          "properties": {
+            "outcome": {
+              "const": "match"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outcome",
+            "step"
+          ],
+          "properties": {
+            "outcome": {
+              "const": "reject"
+            },
+            "step": {
+              "$ref": "#/$defs/stepId"
+            },
+            "library_error": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outcome",
+            "step"
+          ],
+          "properties": {
+            "outcome": {
+              "const": "no-match"
+            },
+            "step": {
+              "$ref": "#/$defs/stepId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outcome",
+            "correct",
+            "buggy"
+          ],
+          "properties": {
+            "outcome": {
+              "const": "differs"
+            },
+            "correct": {
+              "$ref": "#/$defs/stepId"
+            },
+            "buggy": {
+              "$ref": "#/$defs/stepId"
+            }
+          }
+        }
+      ]
+    },
+    "vector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "description",
+        "steps",
+        "expect"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+/(pos|neg|mis)/[A-Za-z0-9-]+$"
+        },
+        "kind": {
+          "enum": [
+            "positive",
+            "negative",
+            "mismatch"
+          ]
+        },
+        "case": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "base": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          }
+        },
+        "expect": {
+          "$ref": "#/$defs/expect"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "positive"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "outputs"
+            ],
+            "properties": {
+              "expect": {
+                "properties": {
+                  "outcome": {
+                    "const": "match"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "negative"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "case"
+            ],
+            "properties": {
+              "expect": {
+                "properties": {
+                  "outcome": {
+                    "enum": [
+                      "reject",
+                      "no-match"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "mismatch"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "case"
+            ],
+            "properties": {
+              "expect": {
+                "properties": {
+                  "outcome": {
+                    "const": "differs"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Added (spec-trace vectors, 15 December 2026)
+- `conformance/spec-trace/`: step-by-step vectors with every intermediate value (ss_ec, ss_pq, combiner input, ss, offset base and offset, stealth_pk, address, view tag, epk || ct, one-time key) for ERC-8441 schemeId 3 (10 positive, 21 negative, 10 mismatch), ERC-5564 schemeId 1 (6, 5, 3) and a DRAFT ML-KEM-1024 suite (4, 8, 1; not in ERC-8441, no schemeId). JSON Schema in `schema.json`, reference op semantics in `ops.ts`, generator `npm run spec-trace`. Meant for a Lean / FV harness to replay step by step.
+- `tests/spec-trace.test.ts`: byte-identical regeneration, schema validation (ajv, new dev dependency), full step replay, and cross-checks against the spec oracle, V3-09, `conformance/generated.json` and @ephmoney/stealth-receive. The conformance suite is unchanged (19/19).
+
 Fixed (external review by SergeevDmitry, 14 December 2026, against 14c84f0)
 - `encodeAnnounce` refuses a schemeId 3 `ephemeralPubKey` that is not 1121 bytes or whose `epk` is not a compressed point, empty `metadata`, and a schemeId that is not a non-negative safe integer. New `encodeAnnounceFor(generated, tokenMetadata?)` builds the call from a `GeneratedStealthAddress`.
 - `scanLog` keeps every distinct metadata and caller seen for one address (`announcements`, `metadataConflict`); `metadata` is still the first one seen. `AnnouncementFields.caller` is new and optional. `decodeAnnouncementLog` takes `{ announcer }` to drop logs from other contracts and returns `emitter` when the log has an `address`.
