@@ -15,6 +15,10 @@ TACIT_DIR=./tacit npm run conformance:tacit             # Tacit's scheme 3 exits
 
 Add `--json report.json` for a machine-readable report and `--name "..."` to label a stdio implementation. Exit code 0 means every case passes.
 
+## Spec-trace vectors
+
+For formal verification or a step-by-step comparison, `spec-trace/` records every intermediate value of keygen, send and scan (schemeId 3, schemeId 1, and a draft ML-KEM-1024 suite) with a JSON Schema. See `spec-trace/README.md`.
+
 ## The adapter
 
 See `adapter.ts`. Every byte string is `0x` hex.

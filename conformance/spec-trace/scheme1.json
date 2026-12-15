@@ -1,0 +1,2753 @@
+{
+ "$schema": "./schema.json",
+ "format": "erc8441-spec-trace/v1",
+ "scheme": 1,
+ "status": "normative",
+ "suite": {
+  "scheme_id": 1,
+  "name": "ERC-5564 schemeId 1",
+  "curve": "secp256k1",
+  "shared_secret_encoding": "33-byte SEC1 compressed point, hashed with keccak256",
+  "meta_address_length": 66,
+  "ephemeral_pub_key_length": 33
+ },
+ "description": "ERC-5564 schemeId 1 (classical secp256k1 with view tags), the baseline ERC-8441 extends. Hashing the 33-byte compressed shared point follows the common implementations (cross-checked here against @ephmoney/stealth-receive); the mismatch vectors cover the other encodings.",
+ "ops": "conformance/spec-trace/ops.ts (reference semantics) and conformance/spec-trace/README.md",
+ "generated_by": "erc8441-ts conformance/spec-trace/generate.ts",
+ "counts": {
+  "positive": 6,
+  "negative": 5,
+  "mismatch": 3
+ },
+ "vectors": [
+  {
+   "id": "s1/pos/R1-0",
+   "kind": "positive",
+   "description": "ERC-5564 scheme 1 payment s1/pos/R1-0",
+   "steps": [
+    {
+     "id": "keygen_seed",
+     "op": "input",
+     "args": [],
+     "spec": "spending_sk || viewing_sk (convention of these vectors)",
+     "value": "0x04e58ed3635916fe72a8701530171f72400458679d5b6bb91adee137efc706a30c8b0d6593c71e606df8f48ed57acaa38a58111eff239acbfda0357f4a7fb7b8"
+    },
+    {
+     "id": "esk",
+     "op": "input",
+     "args": [],
+     "spec": "ERC-5564 scheme 1 ephemeral key (fixed for the vector)",
+     "value": "0x08137f766220bc0976158f8c15601bbc92a7c0722cc499b37316495d318e2664"
+    },
+    {
+     "id": "spending_sk",
+     "op": "slice",
+     "args": [
+      "keygen_seed"
+     ],
+     "params": {
+      "start": 0,
+      "end": 32
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x04e58ed3635916fe72a8701530171f72400458679d5b6bb91adee137efc706a3"
+    },
+    {
+     "id": "viewing_sk",
+     "op": "slice",
+     "args": [
+      "keygen_seed"
+     ],
+     "params": {
+      "start": 32,
+      "end": 64
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0c8b0d6593c71e606df8f48ed57acaa38a58111eff239acbfda0357f4a7fb7b8"
+    },
+    {
+     "id": "spending_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "spending_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x023c7fc643e250ea3399d071ee29c727216132345c7a193e1439e1bdbf76418319"
+    },
+    {
+     "id": "viewing_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "viewing_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x02b01a5828b6985f8d3447bc4995abc37cb7b978568b2a2941a48e2f516bd8c043"
+    },
+    {
+     "id": "meta_address",
+     "op": "concat",
+     "args": [
+      "spending_pk",
+      "viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1 (66-byte meta-address)",
+     "value": "0x023c7fc643e250ea3399d071ee29c727216132345c7a193e1439e1bdbf7641831902b01a5828b6985f8d3447bc4995abc37cb7b978568b2a2941a48e2f516bd8c043"
+    },
+    {
+     "id": "s.meta_length_ok",
+     "op": "bytes.length_check",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "length": 66
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.spending_pk",
+     "op": "slice",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "start": 0,
+      "end": 33
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x023c7fc643e250ea3399d071ee29c727216132345c7a193e1439e1bdbf76418319"
+    },
+    {
+     "id": "s.viewing_pk",
+     "op": "slice",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "start": 33,
+      "end": 66
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x02b01a5828b6985f8d3447bc4995abc37cb7b978568b2a2941a48e2f516bd8c043"
+    },
+    {
+     "id": "s.spending_pk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.spending_pk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.viewing_pk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.esk_ok",
+     "op": "scalar.check",
+     "args": [
+      "esk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.epk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "esk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0339f6b3d7a77019d90273c3cfe04310335a8bf8c26684428200038fa641ec1f0f"
+    },
+    {
+     "id": "s.shared_point",
+     "op": "secp256k1.ecdh_compressed",
+     "args": [
+      "esk",
+      "s.viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1: s = esk * P_view (33-byte SEC1 compressed)",
+     "value": "0x032524496d49c4d9062ac17fcd294d7d86ff9cb32ebdd4e321d2933959331c6644"
+    },
+    {
+     "id": "s.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "s.shared_point"
+     ],
+     "spec": "ERC-5564 scheme 1: s_h = keccak256(s)",
+     "value": "0x3b38c2fa44588f9d533517b82daa8361ba1b37d6000706db7bb307ec8ea3bc20"
+    },
+    {
+     "id": "s.view_tag",
+     "op": "byte_at",
+     "args": [
+      "s.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "spec": "ERC-5564 scheme 1: view tag = s_h[0]",
+     "value": 59
+    },
+    {
+     "id": "s.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "s.shared_hash"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x3b38c2fa44588f9d533517b82daa8361ba1b37d6000706db7bb307ec8ea3bc20"
+    },
+    {
+     "id": "s.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "s.spending_pk",
+      "s.offset"
+     ],
+     "spec": "ERC-5564 scheme 1: P_stealth = P_spend + s_h * G",
+     "value": "0x0325d6b82d365443815676b589dc3bcb4da724b758e649d736936c2c1bae9c3539"
+    },
+    {
+     "id": "s.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "s.stealth_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x0425d6b82d365443815676b589dc3bcb4da724b758e649d736936c2c1bae9c3539099a9ba34bb389e662cd0856c653db6bbe5ed1faedb382ec1e19764b67f7fd6f"
+    },
+    {
+     "id": "s.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "s.stealth_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x357a1991be4d668f25e0702b7db8177690fab56d"
+    },
+    {
+     "id": "s.ephemeral_pub_key",
+     "op": "concat",
+     "args": [
+      "s.epk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0339f6b3d7a77019d90273c3cfe04310335a8bf8c26684428200038fa641ec1f0f"
+    },
+    {
+     "id": "r.epk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.shared_point",
+     "op": "secp256k1.ecdh_compressed",
+     "args": [
+      "viewing_sk",
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x032524496d49c4d9062ac17fcd294d7d86ff9cb32ebdd4e321d2933959331c6644"
+    },
+    {
+     "id": "r.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "r.shared_point"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x3b38c2fa44588f9d533517b82daa8361ba1b37d6000706db7bb307ec8ea3bc20"
+    },
+    {
+     "id": "r.view_tag",
+     "op": "byte_at",
+     "args": [
+      "r.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": 59
+    },
+    {
+     "id": "r.view_tag_ok",
+     "op": "eq",
+     "args": [
+      "r.view_tag",
+      "s.view_tag"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "r.shared_hash"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x3b38c2fa44588f9d533517b82daa8361ba1b37d6000706db7bb307ec8ea3bc20"
+    },
+    {
+     "id": "r.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "spending_pk",
+      "r.offset"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0325d6b82d365443815676b589dc3bcb4da724b758e649d736936c2c1bae9c3539"
+    },
+    {
+     "id": "r.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "r.stealth_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x0425d6b82d365443815676b589dc3bcb4da724b758e649d736936c2c1bae9c3539099a9ba34bb389e662cd0856c653db6bbe5ed1faedb382ec1e19764b67f7fd6f"
+    },
+    {
+     "id": "r.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "r.stealth_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x357a1991be4d668f25e0702b7db8177690fab56d"
+    },
+    {
+     "id": "r.address_ok",
+     "op": "eq",
+     "args": [
+      "r.stealth_address",
+      "s.stealth_address"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.stealth_sk",
+     "op": "scalar.add_mod_n",
+     "args": [
+      "spending_sk",
+      "r.offset"
+     ],
+     "spec": "ERC-5564 scheme 1: p_stealth = p_spend + s_h mod n",
+     "value": "0x401e51cda7b1a69bc5dd87cd5dc1a2d3fa1f903d9d6272949691e9247e6ac2c3"
+    },
+    {
+     "id": "r.stealth_sk_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "r.stealth_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0325d6b82d365443815676b589dc3bcb4da724b758e649d736936c2c1bae9c3539"
+    },
+    {
+     "id": "r.stealth_sk_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "r.stealth_sk_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x0425d6b82d365443815676b589dc3bcb4da724b758e649d736936c2c1bae9c3539099a9ba34bb389e662cd0856c653db6bbe5ed1faedb382ec1e19764b67f7fd6f"
+    },
+    {
+     "id": "r.stealth_sk_address",
+     "op": "eth.address",
+     "args": [
+      "r.stealth_sk_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x357a1991be4d668f25e0702b7db8177690fab56d"
+    },
+    {
+     "id": "r.stealth_sk_ok",
+     "op": "eq",
+     "args": [
+      "r.stealth_sk_address",
+      "s.stealth_address"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    }
+   ],
+   "outputs": {
+    "meta_address": "0x023c7fc643e250ea3399d071ee29c727216132345c7a193e1439e1bdbf7641831902b01a5828b6985f8d3447bc4995abc37cb7b978568b2a2941a48e2f516bd8c043",
+    "spending_sk": "0x04e58ed3635916fe72a8701530171f72400458679d5b6bb91adee137efc706a3",
+    "viewing_sk": "0x0c8b0d6593c71e606df8f48ed57acaa38a58111eff239acbfda0357f4a7fb7b8",
+    "stealth_address": "0x357A1991bE4d668F25E0702B7Db8177690fAb56D",
+    "ephemeral_pub_key": "0x0339f6b3d7a77019d90273c3cfe04310335a8bf8c26684428200038fa641ec1f0f",
+    "view_tag": 59,
+    "stealth_sk": "0x401e51cda7b1a69bc5dd87cd5dc1a2d3fa1f903d9d6272949691e9247e6ac2c3"
+   },
+   "expect": {
+    "outcome": "match"
+   }
+  },
+  {
+   "id": "s1/pos/R1-1",
+   "kind": "positive",
+   "description": "ERC-5564 scheme 1 payment s1/pos/R1-1",
+   "steps": [
+    {
+     "id": "keygen_seed",
+     "op": "input",
+     "args": [],
+     "spec": "spending_sk || viewing_sk (convention of these vectors)",
+     "value": "0x04e58ed3635916fe72a8701530171f72400458679d5b6bb91adee137efc706a30c8b0d6593c71e606df8f48ed57acaa38a58111eff239acbfda0357f4a7fb7b8"
+    },
+    {
+     "id": "esk",
+     "op": "input",
+     "args": [],
+     "spec": "ERC-5564 scheme 1 ephemeral key (fixed for the vector)",
+     "value": "0x4206b32805e7f7e4916db158f9872adc7fbfc692a2b464beeeb8d2b8479f7605"
+    },
+    {
+     "id": "spending_sk",
+     "op": "slice",
+     "args": [
+      "keygen_seed"
+     ],
+     "params": {
+      "start": 0,
+      "end": 32
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x04e58ed3635916fe72a8701530171f72400458679d5b6bb91adee137efc706a3"
+    },
+    {
+     "id": "viewing_sk",
+     "op": "slice",
+     "args": [
+      "keygen_seed"
+     ],
+     "params": {
+      "start": 32,
+      "end": 64
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0c8b0d6593c71e606df8f48ed57acaa38a58111eff239acbfda0357f4a7fb7b8"
+    },
+    {
+     "id": "spending_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "spending_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x023c7fc643e250ea3399d071ee29c727216132345c7a193e1439e1bdbf76418319"
+    },
+    {
+     "id": "viewing_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "viewing_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x02b01a5828b6985f8d3447bc4995abc37cb7b978568b2a2941a48e2f516bd8c043"
+    },
+    {
+     "id": "meta_address",
+     "op": "concat",
+     "args": [
+      "spending_pk",
+      "viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1 (66-byte meta-address)",
+     "value": "0x023c7fc643e250ea3399d071ee29c727216132345c7a193e1439e1bdbf7641831902b01a5828b6985f8d3447bc4995abc37cb7b978568b2a2941a48e2f516bd8c043"
+    },
+    {
+     "id": "s.meta_length_ok",
+     "op": "bytes.length_check",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "length": 66
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.spending_pk",
+     "op": "slice",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "start": 0,
+      "end": 33
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x023c7fc643e250ea3399d071ee29c727216132345c7a193e1439e1bdbf76418319"
+    },
+    {
+     "id": "s.viewing_pk",
+     "op": "slice",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "start": 33,
+      "end": 66
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x02b01a5828b6985f8d3447bc4995abc37cb7b978568b2a2941a48e2f516bd8c043"
+    },
+    {
+     "id": "s.spending_pk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.spending_pk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.viewing_pk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.esk_ok",
+     "op": "scalar.check",
+     "args": [
+      "esk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.epk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "esk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0338bc980262c46a36fc656017065f6c5459bed40afce70d50d48d6251fcba981b"
+    },
+    {
+     "id": "s.shared_point",
+     "op": "secp256k1.ecdh_compressed",
+     "args": [
+      "esk",
+      "s.viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1: s = esk * P_view (33-byte SEC1 compressed)",
+     "value": "0x03256821d1513a61101060fe4fbfd2b4da816422b16cc07d55fc8af8b303be9ff9"
+    },
+    {
+     "id": "s.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "s.shared_point"
+     ],
+     "spec": "ERC-5564 scheme 1: s_h = keccak256(s)",
+     "value": "0xb2f0732c3e8e632ec53887feb78d87c8b890a35d54c3cd6fc2e5256547a8fe4d"
+    },
+    {
+     "id": "s.view_tag",
+     "op": "byte_at",
+     "args": [
+      "s.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "spec": "ERC-5564 scheme 1: view tag = s_h[0]",
+     "value": 178
+    },
+    {
+     "id": "s.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "s.shared_hash"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0xb2f0732c3e8e632ec53887feb78d87c8b890a35d54c3cd6fc2e5256547a8fe4d"
+    },
+    {
+     "id": "s.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "s.spending_pk",
+      "s.offset"
+     ],
+     "spec": "ERC-5564 scheme 1: P_stealth = P_spend + s_h * G",
+     "value": "0x024525205bcc7f8a04059740621dbcaeae25e57a6de4061b30869779dea6e54b51"
+    },
+    {
+     "id": "s.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "s.stealth_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x044525205bcc7f8a04059740621dbcaeae25e57a6de4061b30869779dea6e54b51a0c708adfb04620cb2e4c3581ba091e6fe02c9260177f91f6503acb48f322f32"
+    },
+    {
+     "id": "s.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "s.stealth_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0xc3f52e98159a92a8420bf8e6eef246f4d2ca2ddb"
+    },
+    {
+     "id": "s.ephemeral_pub_key",
+     "op": "concat",
+     "args": [
+      "s.epk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0338bc980262c46a36fc656017065f6c5459bed40afce70d50d48d6251fcba981b"
+    },
+    {
+     "id": "r.epk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.shared_point",
+     "op": "secp256k1.ecdh_compressed",
+     "args": [
+      "viewing_sk",
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x03256821d1513a61101060fe4fbfd2b4da816422b16cc07d55fc8af8b303be9ff9"
+    },
+    {
+     "id": "r.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "r.shared_point"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0xb2f0732c3e8e632ec53887feb78d87c8b890a35d54c3cd6fc2e5256547a8fe4d"
+    },
+    {
+     "id": "r.view_tag",
+     "op": "byte_at",
+     "args": [
+      "r.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": 178
+    },
+    {
+     "id": "r.view_tag_ok",
+     "op": "eq",
+     "args": [
+      "r.view_tag",
+      "s.view_tag"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "r.shared_hash"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0xb2f0732c3e8e632ec53887feb78d87c8b890a35d54c3cd6fc2e5256547a8fe4d"
+    },
+    {
+     "id": "r.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "spending_pk",
+      "r.offset"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x024525205bcc7f8a04059740621dbcaeae25e57a6de4061b30869779dea6e54b51"
+    },
+    {
+     "id": "r.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "r.stealth_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x044525205bcc7f8a04059740621dbcaeae25e57a6de4061b30869779dea6e54b51a0c708adfb04620cb2e4c3581ba091e6fe02c9260177f91f6503acb48f322f32"
+    },
+    {
+     "id": "r.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "r.stealth_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0xc3f52e98159a92a8420bf8e6eef246f4d2ca2ddb"
+    },
+    {
+     "id": "r.address_ok",
+     "op": "eq",
+     "args": [
+      "r.stealth_address",
+      "s.stealth_address"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.stealth_sk",
+     "op": "scalar.add_mod_n",
+     "args": [
+      "spending_sk",
+      "r.offset"
+     ],
+     "spec": "ERC-5564 scheme 1: p_stealth = p_spend + s_h mod n",
+     "value": "0xb7d601ffa1e77a2d37e0f813e7a4a73af894fbc4f21f3928ddc4069d377004f0"
+    },
+    {
+     "id": "r.stealth_sk_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "r.stealth_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x024525205bcc7f8a04059740621dbcaeae25e57a6de4061b30869779dea6e54b51"
+    },
+    {
+     "id": "r.stealth_sk_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "r.stealth_sk_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x044525205bcc7f8a04059740621dbcaeae25e57a6de4061b30869779dea6e54b51a0c708adfb04620cb2e4c3581ba091e6fe02c9260177f91f6503acb48f322f32"
+    },
+    {
+     "id": "r.stealth_sk_address",
+     "op": "eth.address",
+     "args": [
+      "r.stealth_sk_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0xc3f52e98159a92a8420bf8e6eef246f4d2ca2ddb"
+    },
+    {
+     "id": "r.stealth_sk_ok",
+     "op": "eq",
+     "args": [
+      "r.stealth_sk_address",
+      "s.stealth_address"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    }
+   ],
+   "outputs": {
+    "meta_address": "0x023c7fc643e250ea3399d071ee29c727216132345c7a193e1439e1bdbf7641831902b01a5828b6985f8d3447bc4995abc37cb7b978568b2a2941a48e2f516bd8c043",
+    "spending_sk": "0x04e58ed3635916fe72a8701530171f72400458679d5b6bb91adee137efc706a3",
+    "viewing_sk": "0x0c8b0d6593c71e606df8f48ed57acaa38a58111eff239acbfda0357f4a7fb7b8",
+    "stealth_address": "0xC3F52E98159a92A8420bf8e6EeF246F4D2ca2DDB",
+    "ephemeral_pub_key": "0x0338bc980262c46a36fc656017065f6c5459bed40afce70d50d48d6251fcba981b",
+    "view_tag": 178,
+    "stealth_sk": "0xb7d601ffa1e77a2d37e0f813e7a4a73af894fbc4f21f3928ddc4069d377004f0"
+   },
+   "expect": {
+    "outcome": "match"
+   }
+  },
+  {
+   "id": "s1/pos/R2-0",
+   "kind": "positive",
+   "description": "ERC-5564 scheme 1 payment s1/pos/R2-0",
+   "steps": [
+    {
+     "id": "keygen_seed",
+     "op": "input",
+     "args": [],
+     "spec": "spending_sk || viewing_sk (convention of these vectors)",
+     "value": "0xc093648097562ba7bf5c28ff97b4ad7be1b2a64d68ac0b40cd8e827353bdab66aed7ad4ede43e79621ff15346a4f1ad1b6a167c2fdd0ac48dda82516f63a086a"
+    },
+    {
+     "id": "esk",
+     "op": "input",
+     "args": [],
+     "spec": "ERC-5564 scheme 1 ephemeral key (fixed for the vector)",
+     "value": "0xb1f6b423f0c828043b66b68083ae468cf590fb6e83c45e081c81b0ec7d410c06"
+    },
+    {
+     "id": "spending_sk",
+     "op": "slice",
+     "args": [
+      "keygen_seed"
+     ],
+     "params": {
+      "start": 0,
+      "end": 32
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0xc093648097562ba7bf5c28ff97b4ad7be1b2a64d68ac0b40cd8e827353bdab66"
+    },
+    {
+     "id": "viewing_sk",
+     "op": "slice",
+     "args": [
+      "keygen_seed"
+     ],
+     "params": {
+      "start": 32,
+      "end": 64
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0xaed7ad4ede43e79621ff15346a4f1ad1b6a167c2fdd0ac48dda82516f63a086a"
+    },
+    {
+     "id": "spending_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "spending_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0338e1bd0d2b91433bcf717ada10c4c81439434ba7ca080a65e009b998537e59df"
+    },
+    {
+     "id": "viewing_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "viewing_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x02e113bf067acef78e084caf32d63d98ca23cfd808263fe8a415122f4c080c4816"
+    },
+    {
+     "id": "meta_address",
+     "op": "concat",
+     "args": [
+      "spending_pk",
+      "viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1 (66-byte meta-address)",
+     "value": "0x0338e1bd0d2b91433bcf717ada10c4c81439434ba7ca080a65e009b998537e59df02e113bf067acef78e084caf32d63d98ca23cfd808263fe8a415122f4c080c4816"
+    },
+    {
+     "id": "s.meta_length_ok",
+     "op": "bytes.length_check",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "length": 66
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.spending_pk",
+     "op": "slice",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "start": 0,
+      "end": 33
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0338e1bd0d2b91433bcf717ada10c4c81439434ba7ca080a65e009b998537e59df"
+    },
+    {
+     "id": "s.viewing_pk",
+     "op": "slice",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "start": 33,
+      "end": 66
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x02e113bf067acef78e084caf32d63d98ca23cfd808263fe8a415122f4c080c4816"
+    },
+    {
+     "id": "s.spending_pk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.spending_pk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.viewing_pk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.esk_ok",
+     "op": "scalar.check",
+     "args": [
+      "esk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.epk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "esk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x033217d884b72e9e734970d67a124c9889b9da34235ba195d3675df49be492f0f6"
+    },
+    {
+     "id": "s.shared_point",
+     "op": "secp256k1.ecdh_compressed",
+     "args": [
+      "esk",
+      "s.viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1: s = esk * P_view (33-byte SEC1 compressed)",
+     "value": "0x0211b073764fbc39f83a9bb6f7865fc0f095ca8f2fede9101b1e63993069f91a4b"
+    },
+    {
+     "id": "s.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "s.shared_point"
+     ],
+     "spec": "ERC-5564 scheme 1: s_h = keccak256(s)",
+     "value": "0x8958b787d81774e3e666c79bcab511d523c0c7341f362ee804228cdac8e13582"
+    },
+    {
+     "id": "s.view_tag",
+     "op": "byte_at",
+     "args": [
+      "s.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "spec": "ERC-5564 scheme 1: view tag = s_h[0]",
+     "value": 137
+    },
+    {
+     "id": "s.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "s.shared_hash"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x8958b787d81774e3e666c79bcab511d523c0c7341f362ee804228cdac8e13582"
+    },
+    {
+     "id": "s.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "s.spending_pk",
+      "s.offset"
+     ],
+     "spec": "ERC-5564 scheme 1: P_stealth = P_spend + s_h * G",
+     "value": "0x03f6b250d478e2d7da57305a9ff2fafc79a83c723a9d92227d940edb9bbf8b0d79"
+    },
+    {
+     "id": "s.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "s.stealth_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x04f6b250d478e2d7da57305a9ff2fafc79a83c723a9d92227d940edb9bbf8b0d794aace6b443fa40ea2f911cf30f631cc1d434f0ed939eec2cd1b7fd5c07637b0b"
+    },
+    {
+     "id": "s.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "s.stealth_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0xddd34686f494c219fe353180282b4b0a6f9a47ed"
+    },
+    {
+     "id": "s.ephemeral_pub_key",
+     "op": "concat",
+     "args": [
+      "s.epk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x033217d884b72e9e734970d67a124c9889b9da34235ba195d3675df49be492f0f6"
+    },
+    {
+     "id": "r.epk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.shared_point",
+     "op": "secp256k1.ecdh_compressed",
+     "args": [
+      "viewing_sk",
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0211b073764fbc39f83a9bb6f7865fc0f095ca8f2fede9101b1e63993069f91a4b"
+    },
+    {
+     "id": "r.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "r.shared_point"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x8958b787d81774e3e666c79bcab511d523c0c7341f362ee804228cdac8e13582"
+    },
+    {
+     "id": "r.view_tag",
+     "op": "byte_at",
+     "args": [
+      "r.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": 137
+    },
+    {
+     "id": "r.view_tag_ok",
+     "op": "eq",
+     "args": [
+      "r.view_tag",
+      "s.view_tag"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "r.shared_hash"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x8958b787d81774e3e666c79bcab511d523c0c7341f362ee804228cdac8e13582"
+    },
+    {
+     "id": "r.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "spending_pk",
+      "r.offset"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x03f6b250d478e2d7da57305a9ff2fafc79a83c723a9d92227d940edb9bbf8b0d79"
+    },
+    {
+     "id": "r.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "r.stealth_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x04f6b250d478e2d7da57305a9ff2fafc79a83c723a9d92227d940edb9bbf8b0d794aace6b443fa40ea2f911cf30f631cc1d434f0ed939eec2cd1b7fd5c07637b0b"
+    },
+    {
+     "id": "r.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "r.stealth_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0xddd34686f494c219fe353180282b4b0a6f9a47ed"
+    },
+    {
+     "id": "r.address_ok",
+     "op": "eq",
+     "args": [
+      "r.stealth_address",
+      "s.stealth_address"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.stealth_sk",
+     "op": "scalar.add_mod_n",
+     "args": [
+      "spending_sk",
+      "r.offset"
+     ],
+     "spec": "ERC-5564 scheme 1: p_stealth = p_spend + s_h mod n",
+     "value": "0x49ec1c086f6da08ba5c2f09b6269bf524ac4909ad89999ed11deb0c14c689fa7"
+    },
+    {
+     "id": "r.stealth_sk_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "r.stealth_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x03f6b250d478e2d7da57305a9ff2fafc79a83c723a9d92227d940edb9bbf8b0d79"
+    },
+    {
+     "id": "r.stealth_sk_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "r.stealth_sk_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x04f6b250d478e2d7da57305a9ff2fafc79a83c723a9d92227d940edb9bbf8b0d794aace6b443fa40ea2f911cf30f631cc1d434f0ed939eec2cd1b7fd5c07637b0b"
+    },
+    {
+     "id": "r.stealth_sk_address",
+     "op": "eth.address",
+     "args": [
+      "r.stealth_sk_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0xddd34686f494c219fe353180282b4b0a6f9a47ed"
+    },
+    {
+     "id": "r.stealth_sk_ok",
+     "op": "eq",
+     "args": [
+      "r.stealth_sk_address",
+      "s.stealth_address"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    }
+   ],
+   "outputs": {
+    "meta_address": "0x0338e1bd0d2b91433bcf717ada10c4c81439434ba7ca080a65e009b998537e59df02e113bf067acef78e084caf32d63d98ca23cfd808263fe8a415122f4c080c4816",
+    "spending_sk": "0xc093648097562ba7bf5c28ff97b4ad7be1b2a64d68ac0b40cd8e827353bdab66",
+    "viewing_sk": "0xaed7ad4ede43e79621ff15346a4f1ad1b6a167c2fdd0ac48dda82516f63a086a",
+    "stealth_address": "0xdDD34686F494C219fE353180282b4b0A6F9A47ED",
+    "ephemeral_pub_key": "0x033217d884b72e9e734970d67a124c9889b9da34235ba195d3675df49be492f0f6",
+    "view_tag": 137,
+    "stealth_sk": "0x49ec1c086f6da08ba5c2f09b6269bf524ac4909ad89999ed11deb0c14c689fa7"
+   },
+   "expect": {
+    "outcome": "match"
+   }
+  },
+  {
+   "id": "s1/pos/R2-1",
+   "kind": "positive",
+   "description": "ERC-5564 scheme 1 payment s1/pos/R2-1",
+   "steps": [
+    {
+     "id": "keygen_seed",
+     "op": "input",
+     "args": [],
+     "spec": "spending_sk || viewing_sk (convention of these vectors)",
+     "value": "0xc093648097562ba7bf5c28ff97b4ad7be1b2a64d68ac0b40cd8e827353bdab66aed7ad4ede43e79621ff15346a4f1ad1b6a167c2fdd0ac48dda82516f63a086a"
+    },
+    {
+     "id": "esk",
+     "op": "input",
+     "args": [],
+     "spec": "ERC-5564 scheme 1 ephemeral key (fixed for the vector)",
+     "value": "0x71fef7739f9da428086a2272a6235484c8da4190c732fea5f97edecae3594f68"
+    },
+    {
+     "id": "spending_sk",
+     "op": "slice",
+     "args": [
+      "keygen_seed"
+     ],
+     "params": {
+      "start": 0,
+      "end": 32
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0xc093648097562ba7bf5c28ff97b4ad7be1b2a64d68ac0b40cd8e827353bdab66"
+    },
+    {
+     "id": "viewing_sk",
+     "op": "slice",
+     "args": [
+      "keygen_seed"
+     ],
+     "params": {
+      "start": 32,
+      "end": 64
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0xaed7ad4ede43e79621ff15346a4f1ad1b6a167c2fdd0ac48dda82516f63a086a"
+    },
+    {
+     "id": "spending_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "spending_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0338e1bd0d2b91433bcf717ada10c4c81439434ba7ca080a65e009b998537e59df"
+    },
+    {
+     "id": "viewing_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "viewing_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x02e113bf067acef78e084caf32d63d98ca23cfd808263fe8a415122f4c080c4816"
+    },
+    {
+     "id": "meta_address",
+     "op": "concat",
+     "args": [
+      "spending_pk",
+      "viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1 (66-byte meta-address)",
+     "value": "0x0338e1bd0d2b91433bcf717ada10c4c81439434ba7ca080a65e009b998537e59df02e113bf067acef78e084caf32d63d98ca23cfd808263fe8a415122f4c080c4816"
+    },
+    {
+     "id": "s.meta_length_ok",
+     "op": "bytes.length_check",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "length": 66
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.spending_pk",
+     "op": "slice",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "start": 0,
+      "end": 33
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0338e1bd0d2b91433bcf717ada10c4c81439434ba7ca080a65e009b998537e59df"
+    },
+    {
+     "id": "s.viewing_pk",
+     "op": "slice",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "start": 33,
+      "end": 66
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x02e113bf067acef78e084caf32d63d98ca23cfd808263fe8a415122f4c080c4816"
+    },
+    {
+     "id": "s.spending_pk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.spending_pk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.viewing_pk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.esk_ok",
+     "op": "scalar.check",
+     "args": [
+      "esk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.epk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "esk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x035126803d76894308638d4c10d845fa01449c90c3db81a97be822bf91de6ffbea"
+    },
+    {
+     "id": "s.shared_point",
+     "op": "secp256k1.ecdh_compressed",
+     "args": [
+      "esk",
+      "s.viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1: s = esk * P_view (33-byte SEC1 compressed)",
+     "value": "0x0235d96a8780472759b3a68bc5eb590afc55c8a976b65bd56d03181474e870217b"
+    },
+    {
+     "id": "s.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "s.shared_point"
+     ],
+     "spec": "ERC-5564 scheme 1: s_h = keccak256(s)",
+     "value": "0x6d065629f32380285b65cdea0259a965199023896778e7105dc4521b8cbd6114"
+    },
+    {
+     "id": "s.view_tag",
+     "op": "byte_at",
+     "args": [
+      "s.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "spec": "ERC-5564 scheme 1: view tag = s_h[0]",
+     "value": 109
+    },
+    {
+     "id": "s.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "s.shared_hash"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x6d065629f32380285b65cdea0259a965199023896778e7105dc4521b8cbd6114"
+    },
+    {
+     "id": "s.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "s.spending_pk",
+      "s.offset"
+     ],
+     "spec": "ERC-5564 scheme 1: P_stealth = P_spend + s_h * G",
+     "value": "0x031bf5df1d69e10a96cae699d3d17c01f4d9c973009b99e98aa7860d8f29c65c70"
+    },
+    {
+     "id": "s.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "s.stealth_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x041bf5df1d69e10a96cae699d3d17c01f4d9c973009b99e98aa7860d8f29c65c707a1fb40ea59d780fd278bf68edb382bbf94d42a83e6e4c64f33569c3830ab5bd"
+    },
+    {
+     "id": "s.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "s.stealth_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x5a38d4cd074b860e8478c142411c365903350d7b"
+    },
+    {
+     "id": "s.ephemeral_pub_key",
+     "op": "concat",
+     "args": [
+      "s.epk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x035126803d76894308638d4c10d845fa01449c90c3db81a97be822bf91de6ffbea"
+    },
+    {
+     "id": "r.epk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.shared_point",
+     "op": "secp256k1.ecdh_compressed",
+     "args": [
+      "viewing_sk",
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0235d96a8780472759b3a68bc5eb590afc55c8a976b65bd56d03181474e870217b"
+    },
+    {
+     "id": "r.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "r.shared_point"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x6d065629f32380285b65cdea0259a965199023896778e7105dc4521b8cbd6114"
+    },
+    {
+     "id": "r.view_tag",
+     "op": "byte_at",
+     "args": [
+      "r.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": 109
+    },
+    {
+     "id": "r.view_tag_ok",
+     "op": "eq",
+     "args": [
+      "r.view_tag",
+      "s.view_tag"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "r.shared_hash"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x6d065629f32380285b65cdea0259a965199023896778e7105dc4521b8cbd6114"
+    },
+    {
+     "id": "r.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "spending_pk",
+      "r.offset"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x031bf5df1d69e10a96cae699d3d17c01f4d9c973009b99e98aa7860d8f29c65c70"
+    },
+    {
+     "id": "r.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "r.stealth_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x041bf5df1d69e10a96cae699d3d17c01f4d9c973009b99e98aa7860d8f29c65c707a1fb40ea59d780fd278bf68edb382bbf94d42a83e6e4c64f33569c3830ab5bd"
+    },
+    {
+     "id": "r.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "r.stealth_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x5a38d4cd074b860e8478c142411c365903350d7b"
+    },
+    {
+     "id": "r.address_ok",
+     "op": "eq",
+     "args": [
+      "r.stealth_address",
+      "s.stealth_address"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.stealth_sk",
+     "op": "scalar.add_mod_n",
+     "args": [
+      "spending_sk",
+      "r.offset"
+     ],
+     "spec": "ERC-5564 scheme 1: p_stealth = p_spend + s_h mod n",
+     "value": "0x2d99baaa8a79abd01ac1f6e99a0e56e24093ecf020dc52156b8076021044cb39"
+    },
+    {
+     "id": "r.stealth_sk_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "r.stealth_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x031bf5df1d69e10a96cae699d3d17c01f4d9c973009b99e98aa7860d8f29c65c70"
+    },
+    {
+     "id": "r.stealth_sk_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "r.stealth_sk_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x041bf5df1d69e10a96cae699d3d17c01f4d9c973009b99e98aa7860d8f29c65c707a1fb40ea59d780fd278bf68edb382bbf94d42a83e6e4c64f33569c3830ab5bd"
+    },
+    {
+     "id": "r.stealth_sk_address",
+     "op": "eth.address",
+     "args": [
+      "r.stealth_sk_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x5a38d4cd074b860e8478c142411c365903350d7b"
+    },
+    {
+     "id": "r.stealth_sk_ok",
+     "op": "eq",
+     "args": [
+      "r.stealth_sk_address",
+      "s.stealth_address"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    }
+   ],
+   "outputs": {
+    "meta_address": "0x0338e1bd0d2b91433bcf717ada10c4c81439434ba7ca080a65e009b998537e59df02e113bf067acef78e084caf32d63d98ca23cfd808263fe8a415122f4c080c4816",
+    "spending_sk": "0xc093648097562ba7bf5c28ff97b4ad7be1b2a64d68ac0b40cd8e827353bdab66",
+    "viewing_sk": "0xaed7ad4ede43e79621ff15346a4f1ad1b6a167c2fdd0ac48dda82516f63a086a",
+    "stealth_address": "0x5a38D4Cd074b860E8478C142411c365903350d7b",
+    "ephemeral_pub_key": "0x035126803d76894308638d4c10d845fa01449c90c3db81a97be822bf91de6ffbea",
+    "view_tag": 109,
+    "stealth_sk": "0x2d99baaa8a79abd01ac1f6e99a0e56e24093ecf020dc52156b8076021044cb39"
+   },
+   "expect": {
+    "outcome": "match"
+   }
+  },
+  {
+   "id": "s1/pos/R3-0",
+   "kind": "positive",
+   "description": "ERC-5564 scheme 1 payment s1/pos/R3-0",
+   "steps": [
+    {
+     "id": "keygen_seed",
+     "op": "input",
+     "args": [],
+     "spec": "spending_sk || viewing_sk (convention of these vectors)",
+     "value": "0x9896a4e6a6b5146cbb88a1dfdc5bde92bf9b9de24a3f182192819b3cd590a4f3fd131be1d6eb4f6aba0626ba4198cc7eb233e6f91de109408946e8d7bacaa67c"
+    },
+    {
+     "id": "esk",
+     "op": "input",
+     "args": [],
+     "spec": "ERC-5564 scheme 1 ephemeral key (fixed for the vector)",
+     "value": "0x5c0ed0ee095cd2e8a73b5d32f47c0d33e828339778f9c8164057dd51614337a4"
+    },
+    {
+     "id": "spending_sk",
+     "op": "slice",
+     "args": [
+      "keygen_seed"
+     ],
+     "params": {
+      "start": 0,
+      "end": 32
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x9896a4e6a6b5146cbb88a1dfdc5bde92bf9b9de24a3f182192819b3cd590a4f3"
+    },
+    {
+     "id": "viewing_sk",
+     "op": "slice",
+     "args": [
+      "keygen_seed"
+     ],
+     "params": {
+      "start": 32,
+      "end": 64
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0xfd131be1d6eb4f6aba0626ba4198cc7eb233e6f91de109408946e8d7bacaa67c"
+    },
+    {
+     "id": "spending_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "spending_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0365aac6077a0d898c33d9f313c4b6958aab053e71f4a551b8fba20876972ca096"
+    },
+    {
+     "id": "viewing_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "viewing_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0289da3df48a8dd546a65606a316c0dc76efe81bfa46bd8f7163415e051400b8c5"
+    },
+    {
+     "id": "meta_address",
+     "op": "concat",
+     "args": [
+      "spending_pk",
+      "viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1 (66-byte meta-address)",
+     "value": "0x0365aac6077a0d898c33d9f313c4b6958aab053e71f4a551b8fba20876972ca0960289da3df48a8dd546a65606a316c0dc76efe81bfa46bd8f7163415e051400b8c5"
+    },
+    {
+     "id": "s.meta_length_ok",
+     "op": "bytes.length_check",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "length": 66
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.spending_pk",
+     "op": "slice",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "start": 0,
+      "end": 33
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0365aac6077a0d898c33d9f313c4b6958aab053e71f4a551b8fba20876972ca096"
+    },
+    {
+     "id": "s.viewing_pk",
+     "op": "slice",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "start": 33,
+      "end": 66
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0289da3df48a8dd546a65606a316c0dc76efe81bfa46bd8f7163415e051400b8c5"
+    },
+    {
+     "id": "s.spending_pk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.spending_pk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.viewing_pk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.esk_ok",
+     "op": "scalar.check",
+     "args": [
+      "esk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.epk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "esk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x03def8f324eb94bd9a53cc97520400a9207689476651c3cab7a321efc7edf18cdf"
+    },
+    {
+     "id": "s.shared_point",
+     "op": "secp256k1.ecdh_compressed",
+     "args": [
+      "esk",
+      "s.viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1: s = esk * P_view (33-byte SEC1 compressed)",
+     "value": "0x025b422a0549c8f0736b0ce4d4dae86885ace3347763a70068abe1130025b0591f"
+    },
+    {
+     "id": "s.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "s.shared_point"
+     ],
+     "spec": "ERC-5564 scheme 1: s_h = keccak256(s)",
+     "value": "0x9173ccdcf41c149e99333f0e1443a3ac6021b0e7d196052bd66e107734508ec6"
+    },
+    {
+     "id": "s.view_tag",
+     "op": "byte_at",
+     "args": [
+      "s.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "spec": "ERC-5564 scheme 1: view tag = s_h[0]",
+     "value": 145
+    },
+    {
+     "id": "s.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "s.shared_hash"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x9173ccdcf41c149e99333f0e1443a3ac6021b0e7d196052bd66e107734508ec6"
+    },
+    {
+     "id": "s.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "s.spending_pk",
+      "s.offset"
+     ],
+     "spec": "ERC-5564 scheme 1: P_stealth = P_spend + s_h * G",
+     "value": "0x02b3126d316271dc21933f0d30ac518bf743e60a29fb2f6eba8cf4190e7a004289"
+    },
+    {
+     "id": "s.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "s.stealth_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x04b3126d316271dc21933f0d30ac518bf743e60a29fb2f6eba8cf4190e7a0042899a45d9b2c9ca244be0a103d793883bd8854ddf89f4e34ee82f96b07e96691cf2"
+    },
+    {
+     "id": "s.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "s.stealth_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x566fcd063ce7f146ab4878c1f4e10731b1b1f3c3"
+    },
+    {
+     "id": "s.ephemeral_pub_key",
+     "op": "concat",
+     "args": [
+      "s.epk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x03def8f324eb94bd9a53cc97520400a9207689476651c3cab7a321efc7edf18cdf"
+    },
+    {
+     "id": "r.epk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.shared_point",
+     "op": "secp256k1.ecdh_compressed",
+     "args": [
+      "viewing_sk",
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x025b422a0549c8f0736b0ce4d4dae86885ace3347763a70068abe1130025b0591f"
+    },
+    {
+     "id": "r.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "r.shared_point"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x9173ccdcf41c149e99333f0e1443a3ac6021b0e7d196052bd66e107734508ec6"
+    },
+    {
+     "id": "r.view_tag",
+     "op": "byte_at",
+     "args": [
+      "r.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": 145
+    },
+    {
+     "id": "r.view_tag_ok",
+     "op": "eq",
+     "args": [
+      "r.view_tag",
+      "s.view_tag"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "r.shared_hash"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x9173ccdcf41c149e99333f0e1443a3ac6021b0e7d196052bd66e107734508ec6"
+    },
+    {
+     "id": "r.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "spending_pk",
+      "r.offset"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x02b3126d316271dc21933f0d30ac518bf743e60a29fb2f6eba8cf4190e7a004289"
+    },
+    {
+     "id": "r.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "r.stealth_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x04b3126d316271dc21933f0d30ac518bf743e60a29fb2f6eba8cf4190e7a0042899a45d9b2c9ca244be0a103d793883bd8854ddf89f4e34ee82f96b07e96691cf2"
+    },
+    {
+     "id": "r.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "r.stealth_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x566fcd063ce7f146ab4878c1f4e10731b1b1f3c3"
+    },
+    {
+     "id": "r.address_ok",
+     "op": "eq",
+     "args": [
+      "r.stealth_address",
+      "s.stealth_address"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.stealth_sk",
+     "op": "scalar.add_mod_n",
+     "args": [
+      "spending_sk",
+      "r.offset"
+     ],
+     "spec": "ERC-5564 scheme 1: p_stealth = p_spend + s_h mod n",
+     "value": "0x2a0a71c39ad1290b54bbe0edf09f8240650e71e36c8c7d11a91d4d2739aaf278"
+    },
+    {
+     "id": "r.stealth_sk_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "r.stealth_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x02b3126d316271dc21933f0d30ac518bf743e60a29fb2f6eba8cf4190e7a004289"
+    },
+    {
+     "id": "r.stealth_sk_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "r.stealth_sk_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x04b3126d316271dc21933f0d30ac518bf743e60a29fb2f6eba8cf4190e7a0042899a45d9b2c9ca244be0a103d793883bd8854ddf89f4e34ee82f96b07e96691cf2"
+    },
+    {
+     "id": "r.stealth_sk_address",
+     "op": "eth.address",
+     "args": [
+      "r.stealth_sk_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x566fcd063ce7f146ab4878c1f4e10731b1b1f3c3"
+    },
+    {
+     "id": "r.stealth_sk_ok",
+     "op": "eq",
+     "args": [
+      "r.stealth_sk_address",
+      "s.stealth_address"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    }
+   ],
+   "outputs": {
+    "meta_address": "0x0365aac6077a0d898c33d9f313c4b6958aab053e71f4a551b8fba20876972ca0960289da3df48a8dd546a65606a316c0dc76efe81bfa46bd8f7163415e051400b8c5",
+    "spending_sk": "0x9896a4e6a6b5146cbb88a1dfdc5bde92bf9b9de24a3f182192819b3cd590a4f3",
+    "viewing_sk": "0xfd131be1d6eb4f6aba0626ba4198cc7eb233e6f91de109408946e8d7bacaa67c",
+    "stealth_address": "0x566FCd063cE7f146ab4878c1F4E10731B1b1F3c3",
+    "ephemeral_pub_key": "0x03def8f324eb94bd9a53cc97520400a9207689476651c3cab7a321efc7edf18cdf",
+    "view_tag": 145,
+    "stealth_sk": "0x2a0a71c39ad1290b54bbe0edf09f8240650e71e36c8c7d11a91d4d2739aaf278"
+   },
+   "expect": {
+    "outcome": "match"
+   }
+  },
+  {
+   "id": "s1/pos/R3-1",
+   "kind": "positive",
+   "description": "ERC-5564 scheme 1 payment s1/pos/R3-1",
+   "steps": [
+    {
+     "id": "keygen_seed",
+     "op": "input",
+     "args": [],
+     "spec": "spending_sk || viewing_sk (convention of these vectors)",
+     "value": "0x9896a4e6a6b5146cbb88a1dfdc5bde92bf9b9de24a3f182192819b3cd590a4f3fd131be1d6eb4f6aba0626ba4198cc7eb233e6f91de109408946e8d7bacaa67c"
+    },
+    {
+     "id": "esk",
+     "op": "input",
+     "args": [],
+     "spec": "ERC-5564 scheme 1 ephemeral key (fixed for the vector)",
+     "value": "0x080952a59232b45ce458bd061bafcfb5a5c044974f8d475f7d1cb9a10f860ec0"
+    },
+    {
+     "id": "spending_sk",
+     "op": "slice",
+     "args": [
+      "keygen_seed"
+     ],
+     "params": {
+      "start": 0,
+      "end": 32
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x9896a4e6a6b5146cbb88a1dfdc5bde92bf9b9de24a3f182192819b3cd590a4f3"
+    },
+    {
+     "id": "viewing_sk",
+     "op": "slice",
+     "args": [
+      "keygen_seed"
+     ],
+     "params": {
+      "start": 32,
+      "end": 64
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0xfd131be1d6eb4f6aba0626ba4198cc7eb233e6f91de109408946e8d7bacaa67c"
+    },
+    {
+     "id": "spending_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "spending_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0365aac6077a0d898c33d9f313c4b6958aab053e71f4a551b8fba20876972ca096"
+    },
+    {
+     "id": "viewing_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "viewing_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0289da3df48a8dd546a65606a316c0dc76efe81bfa46bd8f7163415e051400b8c5"
+    },
+    {
+     "id": "meta_address",
+     "op": "concat",
+     "args": [
+      "spending_pk",
+      "viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1 (66-byte meta-address)",
+     "value": "0x0365aac6077a0d898c33d9f313c4b6958aab053e71f4a551b8fba20876972ca0960289da3df48a8dd546a65606a316c0dc76efe81bfa46bd8f7163415e051400b8c5"
+    },
+    {
+     "id": "s.meta_length_ok",
+     "op": "bytes.length_check",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "length": 66
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.spending_pk",
+     "op": "slice",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "start": 0,
+      "end": 33
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0365aac6077a0d898c33d9f313c4b6958aab053e71f4a551b8fba20876972ca096"
+    },
+    {
+     "id": "s.viewing_pk",
+     "op": "slice",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "start": 33,
+      "end": 66
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0289da3df48a8dd546a65606a316c0dc76efe81bfa46bd8f7163415e051400b8c5"
+    },
+    {
+     "id": "s.spending_pk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.spending_pk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.viewing_pk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.esk_ok",
+     "op": "scalar.check",
+     "args": [
+      "esk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "s.epk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "esk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x03fb57b911fa73faf983c11d279740d42e5a2727a43f4ab6f2aed03f47d9b057fb"
+    },
+    {
+     "id": "s.shared_point",
+     "op": "secp256k1.ecdh_compressed",
+     "args": [
+      "esk",
+      "s.viewing_pk"
+     ],
+     "spec": "ERC-5564 scheme 1: s = esk * P_view (33-byte SEC1 compressed)",
+     "value": "0x03d51e164deb5fcf16c510a179247554292a82a06e2eb261bdb275475daa15830e"
+    },
+    {
+     "id": "s.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "s.shared_point"
+     ],
+     "spec": "ERC-5564 scheme 1: s_h = keccak256(s)",
+     "value": "0x6c0936765f200d9e5fc329578cc7c43a74a40de50e9715c2972af024249d1db3"
+    },
+    {
+     "id": "s.view_tag",
+     "op": "byte_at",
+     "args": [
+      "s.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "spec": "ERC-5564 scheme 1: view tag = s_h[0]",
+     "value": 108
+    },
+    {
+     "id": "s.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "s.shared_hash"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x6c0936765f200d9e5fc329578cc7c43a74a40de50e9715c2972af024249d1db3"
+    },
+    {
+     "id": "s.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "s.spending_pk",
+      "s.offset"
+     ],
+     "spec": "ERC-5564 scheme 1: P_stealth = P_spend + s_h * G",
+     "value": "0x02cbb4cee908222d614eea12be2fb0933a4f515f284c390dd87a69364650bfcea6"
+    },
+    {
+     "id": "s.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "s.stealth_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x04cbb4cee908222d614eea12be2fb0933a4f515f284c390dd87a69364650bfcea6853d18d7197a5dcca540e181193430fc4aa79b1adb416ab71cb248a70054f9de"
+    },
+    {
+     "id": "s.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "s.stealth_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0xfc4d2ad3c2a1688cc89db382e132ae7cf4d995bd"
+    },
+    {
+     "id": "s.ephemeral_pub_key",
+     "op": "concat",
+     "args": [
+      "s.epk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x03fb57b911fa73faf983c11d279740d42e5a2727a43f4ab6f2aed03f47d9b057fb"
+    },
+    {
+     "id": "r.epk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.shared_point",
+     "op": "secp256k1.ecdh_compressed",
+     "args": [
+      "viewing_sk",
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x03d51e164deb5fcf16c510a179247554292a82a06e2eb261bdb275475daa15830e"
+    },
+    {
+     "id": "r.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "r.shared_point"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x6c0936765f200d9e5fc329578cc7c43a74a40de50e9715c2972af024249d1db3"
+    },
+    {
+     "id": "r.view_tag",
+     "op": "byte_at",
+     "args": [
+      "r.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": 108
+    },
+    {
+     "id": "r.view_tag_ok",
+     "op": "eq",
+     "args": [
+      "r.view_tag",
+      "s.view_tag"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "r.shared_hash"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x6c0936765f200d9e5fc329578cc7c43a74a40de50e9715c2972af024249d1db3"
+    },
+    {
+     "id": "r.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "spending_pk",
+      "r.offset"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x02cbb4cee908222d614eea12be2fb0933a4f515f284c390dd87a69364650bfcea6"
+    },
+    {
+     "id": "r.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "r.stealth_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x04cbb4cee908222d614eea12be2fb0933a4f515f284c390dd87a69364650bfcea6853d18d7197a5dcca540e181193430fc4aa79b1adb416ab71cb248a70054f9de"
+    },
+    {
+     "id": "r.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "r.stealth_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0xfc4d2ad3c2a1688cc89db382e132ae7cf4d995bd"
+    },
+    {
+     "id": "r.address_ok",
+     "op": "eq",
+     "args": [
+      "r.stealth_address",
+      "s.stealth_address"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "r.stealth_sk",
+     "op": "scalar.add_mod_n",
+     "args": [
+      "spending_sk",
+      "r.offset"
+     ],
+     "spec": "ERC-5564 scheme 1: p_stealth = p_spend + s_h mod n",
+     "value": "0x049fdb5d05d5220b1b4bcb376923a2ce7990cee0a98d8da869da2cd429f78165"
+    },
+    {
+     "id": "r.stealth_sk_pk",
+     "op": "secp256k1.mul_g",
+     "args": [
+      "r.stealth_sk"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x02cbb4cee908222d614eea12be2fb0933a4f515f284c390dd87a69364650bfcea6"
+    },
+    {
+     "id": "r.stealth_sk_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "r.stealth_sk_pk"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0x04cbb4cee908222d614eea12be2fb0933a4f515f284c390dd87a69364650bfcea6853d18d7197a5dcca540e181193430fc4aa79b1adb416ab71cb248a70054f9de"
+    },
+    {
+     "id": "r.stealth_sk_address",
+     "op": "eth.address",
+     "args": [
+      "r.stealth_sk_pk_uncompressed"
+     ],
+     "spec": "Ethereum address of a secp256k1 key",
+     "value": "0xfc4d2ad3c2a1688cc89db382e132ae7cf4d995bd"
+    },
+    {
+     "id": "r.stealth_sk_ok",
+     "op": "eq",
+     "args": [
+      "r.stealth_sk_address",
+      "s.stealth_address"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    }
+   ],
+   "outputs": {
+    "meta_address": "0x0365aac6077a0d898c33d9f313c4b6958aab053e71f4a551b8fba20876972ca0960289da3df48a8dd546a65606a316c0dc76efe81bfa46bd8f7163415e051400b8c5",
+    "spending_sk": "0x9896a4e6a6b5146cbb88a1dfdc5bde92bf9b9de24a3f182192819b3cd590a4f3",
+    "viewing_sk": "0xfd131be1d6eb4f6aba0626ba4198cc7eb233e6f91de109408946e8d7bacaa67c",
+    "stealth_address": "0xFC4d2aD3C2a1688Cc89db382E132aE7CF4d995BD",
+    "ephemeral_pub_key": "0x03fb57b911fa73faf983c11d279740d42e5a2727a43f4ab6f2aed03f47d9b057fb",
+    "view_tag": 108,
+    "stealth_sk": "0x049fdb5d05d5220b1b4bcb376923a2ce7990cee0a98d8da869da2cd429f78165"
+   },
+   "expect": {
+    "outcome": "match"
+   }
+  },
+  {
+   "id": "s1/neg/view-tag-mismatch",
+   "kind": "negative",
+   "case": "view-tag-mismatch",
+   "base": "s1/pos/R1-0",
+   "description": "announced view tag differs in the low bit: skip",
+   "steps": [
+    {
+     "id": "n.shared_hash",
+     "op": "bytes.xor_byte",
+     "args": [
+      "s.shared_hash"
+     ],
+     "params": {
+      "index": 0,
+      "mask": 1
+     },
+     "value": "0x3a38c2fa44588f9d533517b82daa8361ba1b37d6000706db7bb307ec8ea3bc20"
+    },
+    {
+     "id": "n.view_tag",
+     "op": "byte_at",
+     "args": [
+      "n.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "value": 58
+    },
+    {
+     "id": "n.r.epk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "n.r.shared_point",
+     "op": "secp256k1.ecdh_compressed",
+     "args": [
+      "viewing_sk",
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x032524496d49c4d9062ac17fcd294d7d86ff9cb32ebdd4e321d2933959331c6644"
+    },
+    {
+     "id": "n.r.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "n.r.shared_point"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x3b38c2fa44588f9d533517b82daa8361ba1b37d6000706db7bb307ec8ea3bc20"
+    },
+    {
+     "id": "n.r.view_tag",
+     "op": "byte_at",
+     "args": [
+      "n.r.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": 59
+    },
+    {
+     "id": "n.r.view_tag_ok",
+     "op": "eq",
+     "args": [
+      "n.r.view_tag",
+      "n.view_tag"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": false
+    }
+   ],
+   "expect": {
+    "outcome": "no-match",
+    "step": "n.r.view_tag_ok"
+   }
+  },
+  {
+   "id": "s1/neg/wrong-viewing-key",
+   "kind": "negative",
+   "case": "wrong-viewing-key",
+   "base": "s1/pos/R1-0",
+   "description": "scanned with another viewing key: no match",
+   "steps": [
+    {
+     "id": "n.viewing_sk",
+     "op": "input",
+     "args": [],
+     "value": "0x3c55c1fbfcf90d2967dd8c1eecec3d55b820eba4ae7a62004c98c6c0fb3db8e7"
+    },
+    {
+     "id": "n.r.epk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": true
+    },
+    {
+     "id": "n.r.shared_point",
+     "op": "secp256k1.ecdh_compressed",
+     "args": [
+      "n.viewing_sk",
+      "s.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x0240a2e3dec010ac1441eace63393812e332204b0ccc4e41d72a60a8197aa4a184"
+    },
+    {
+     "id": "n.r.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "n.r.shared_point"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": "0x9f8c62faa0bc39a8bcc05fc981350c371d39d61d11edb73642f2acb49ca37ad8"
+    },
+    {
+     "id": "n.r.view_tag",
+     "op": "byte_at",
+     "args": [
+      "n.r.shared_hash"
+     ],
+     "params": {
+      "index": 0
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": 159
+    },
+    {
+     "id": "n.r.view_tag_ok",
+     "op": "eq",
+     "args": [
+      "n.r.view_tag",
+      "s.view_tag"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": false
+    }
+   ],
+   "expect": {
+    "outcome": "no-match",
+    "step": "n.r.view_tag_ok"
+   }
+  },
+  {
+   "id": "s1/neg/epk-hybrid-prefix",
+   "kind": "negative",
+   "case": "epk-hybrid-prefix",
+   "base": "s1/pos/R1-0",
+   "description": "epk with SEC1 hybrid prefix 0x06/0x07: not a compressed point, skip",
+   "steps": [
+    {
+     "id": "n.ephemeral_pub_key",
+     "op": "bytes.xor_byte",
+     "args": [
+      "s.ephemeral_pub_key"
+     ],
+     "params": {
+      "index": 0,
+      "mask": 4
+     },
+     "value": "0x0739f6b3d7a77019d90273c3cfe04310335a8bf8c26684428200038fa641ec1f0f"
+    },
+    {
+     "id": "n.r.epk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "n.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": false
+    }
+   ],
+   "expect": {
+    "outcome": "no-match",
+    "step": "n.r.epk_ok"
+   }
+  },
+  {
+   "id": "s1/neg/epk-not-on-curve",
+   "kind": "negative",
+   "case": "epk-not-on-curve",
+   "base": "s1/pos/R1-0",
+   "description": "epk = 0x02 || x with no curve point: skip",
+   "steps": [
+    {
+     "id": "n.ephemeral_pub_key",
+     "op": "input",
+     "args": [],
+     "value": "0x020000000000000000000000000000000000000000000000000000000000000005"
+    },
+    {
+     "id": "n.r.epk_ok",
+     "op": "secp256k1.point_check",
+     "args": [
+      "n.ephemeral_pub_key"
+     ],
+     "spec": "ERC-5564 scheme 1",
+     "value": false
+    }
+   ],
+   "expect": {
+    "outcome": "no-match",
+    "step": "n.r.epk_ok"
+   }
+  },
+  {
+   "id": "s1/neg/meta-address-65-bytes",
+   "kind": "negative",
+   "case": "meta-address-65-bytes",
+   "base": "s1/pos/R1-0",
+   "description": "meta-address one byte short: rejected on length",
+   "steps": [
+    {
+     "id": "n.meta_address",
+     "op": "slice",
+     "args": [
+      "meta_address"
+     ],
+     "params": {
+      "start": 0,
+      "end": 65
+     },
+     "value": "0x023c7fc643e250ea3399d071ee29c727216132345c7a193e1439e1bdbf7641831902b01a5828b6985f8d3447bc4995abc37cb7b978568b2a2941a48e2f516bd8c0"
+    },
+    {
+     "id": "n.s.meta_length_ok",
+     "op": "bytes.length_check",
+     "args": [
+      "n.meta_address"
+     ],
+     "params": {
+      "length": 66
+     },
+     "spec": "ERC-5564 scheme 1",
+     "value": false
+    }
+   ],
+   "expect": {
+    "outcome": "reject",
+    "step": "n.s.meta_length_ok"
+   }
+  },
+  {
+   "id": "s1/mis/shared-point-uncompressed",
+   "kind": "mismatch",
+   "case": "shared-point-uncompressed",
+   "base": "s1/pos/R1-0",
+   "description": "s_h = keccak256 of the 65-byte uncompressed shared point: ERC-5564 writes s_h = h(s) without pinning the point encoding, and implementations that differ here pay addresses the other side never finds",
+   "steps": [
+    {
+     "id": "b.shared_point",
+     "op": "secp256k1.ecdh_uncompressed",
+     "args": [
+      "esk",
+      "s.viewing_pk"
+     ],
+     "value": "0x042524496d49c4d9062ac17fcd294d7d86ff9cb32ebdd4e321d2933959331c6644aa360845e3c6b8b10347cc4e5f655fe414ec750cebe4c48c072397aaff13f237"
+    },
+    {
+     "id": "b.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "b.shared_point"
+     ],
+     "value": "0xd5c5eacfd80edbcb6aa310ba67088afa5d7c220ec4dda12e51e828f23817db7d"
+    },
+    {
+     "id": "b.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "b.shared_hash"
+     ],
+     "value": "0xd5c5eacfd80edbcb6aa310ba67088afa5d7c220ec4dda12e51e828f23817db7d"
+    },
+    {
+     "id": "b.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "s.spending_pk",
+      "b.offset"
+     ],
+     "value": "0x028538f644d68500c28a969dc53848404e4758b2cb99cebe557941dd94c9850eb3"
+    },
+    {
+     "id": "b.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "b.stealth_pk"
+     ],
+     "value": "0x048538f644d68500c28a969dc53848404e4758b2cb99cebe557941dd94c9850eb3a272b67f6aa7e3ba843b8e1190482932fb5464a2032cee8206dacf562b4d8364"
+    },
+    {
+     "id": "b.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "b.stealth_pk_uncompressed"
+     ],
+     "value": "0xe8d2fdc6642c8e9a03501bdc7198d5191e9e6270"
+    }
+   ],
+   "expect": {
+    "outcome": "differs",
+    "correct": "s.stealth_address",
+    "buggy": "b.stealth_address"
+   }
+  },
+  {
+   "id": "s1/mis/shared-point-x-only",
+   "kind": "mismatch",
+   "case": "shared-point-x-only",
+   "base": "s1/pos/R1-0",
+   "description": "s_h = keccak256 of the 32-byte x coordinate only: ERC-5564 writes s_h = h(s) without pinning the point encoding, and implementations that differ here pay addresses the other side never finds",
+   "steps": [
+    {
+     "id": "b.shared_point",
+     "op": "secp256k1.ecdh_x",
+     "args": [
+      "esk",
+      "s.viewing_pk"
+     ],
+     "value": "0x2524496d49c4d9062ac17fcd294d7d86ff9cb32ebdd4e321d2933959331c6644"
+    },
+    {
+     "id": "b.shared_hash",
+     "op": "keccak256",
+     "args": [
+      "b.shared_point"
+     ],
+     "value": "0xed9ee04a189deae9808d837255a54f25c13eaede2a598d88d70992f7443b0606"
+    },
+    {
+     "id": "b.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "b.shared_hash"
+     ],
+     "value": "0xed9ee04a189deae9808d837255a54f25c13eaede2a598d88d70992f7443b0606"
+    },
+    {
+     "id": "b.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "s.spending_pk",
+      "b.offset"
+     ],
+     "value": "0x0205b7304481456e70dd089411d012ffb7565de1adbe4849c995ed54d35feda25b"
+    },
+    {
+     "id": "b.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "b.stealth_pk"
+     ],
+     "value": "0x0405b7304481456e70dd089411d012ffb7565de1adbe4849c995ed54d35feda25b6fc210669611427d8dc8891c3c8a78717b9c0acc67da1713a4b1cdb7c2233aba"
+    },
+    {
+     "id": "b.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "b.stealth_pk_uncompressed"
+     ],
+     "value": "0x0dc0a50067323ca6a266a4f8816be9a28856e779"
+    }
+   ],
+   "expect": {
+    "outcome": "differs",
+    "correct": "s.stealth_address",
+    "buggy": "b.stealth_address"
+   }
+  },
+  {
+   "id": "s1/mis/shared-hash-sha256",
+   "kind": "mismatch",
+   "case": "shared-hash-sha256",
+   "base": "s1/pos/R1-0",
+   "description": "s_h = SHA-256 instead of keccak256: ERC-5564 writes s_h = h(s) without pinning the point encoding, and implementations that differ here pay addresses the other side never finds",
+   "steps": [
+    {
+     "id": "b.shared_hash",
+     "op": "sha256",
+     "args": [
+      "s.shared_point"
+     ],
+     "value": "0xb4e2ec5634acaf908d4f1df258a65b772dfb10d17e3ebfdd874c814a1d5acfab"
+    },
+    {
+     "id": "b.offset",
+     "op": "scalar.range_check",
+     "args": [
+      "b.shared_hash"
+     ],
+     "value": "0xb4e2ec5634acaf908d4f1df258a65b772dfb10d17e3ebfdd874c814a1d5acfab"
+    },
+    {
+     "id": "b.stealth_pk",
+     "op": "secp256k1.add_mul_g",
+     "args": [
+      "s.spending_pk",
+      "b.offset"
+     ],
+     "value": "0x03c5c616a8342371520552a837391bf52a4e119becd5a4d8d42b5cbcb1f74136c9"
+    },
+    {
+     "id": "b.stealth_pk_uncompressed",
+     "op": "secp256k1.decompress",
+     "args": [
+      "b.stealth_pk"
+     ],
+     "value": "0x04c5c616a8342371520552a837391bf52a4e119becd5a4d8d42b5cbcb1f74136c9781362fe68770e2fe4d05dc9fcc85529ba068cb464d69eac26a086035cc115bb"
+    },
+    {
+     "id": "b.stealth_address",
+     "op": "eth.address",
+     "args": [
+      "b.stealth_pk_uncompressed"
+     ],
+     "value": "0x730bd79fdc7d5f7d032835c95ba08897aa098d8c"
+    }
+   ],
+   "expect": {
+    "outcome": "differs",
+    "correct": "s.stealth_address",
+    "buggy": "b.stealth_address"
+   }
+  }
+ ]
+}

@@ -260,6 +260,10 @@ ERC-8543 has no deployment on Sepolia (no code at the address, checked 12 Dec 20
 
 `conformance/` runs any ERC-8441 scheme 3 implementation, in any language, through 19 cases built from the official Section 2 vectors plus frozen end-to-end payments: `npm run conformance`, or `node conformance/run.ts ./your-adapter.ts`, or `--cmd` for a program that speaks JSON lines. The ERC author's Rust reference, Kohaku's TypeScript package, Tacit's dapp/stealth-pq.js, @ephmoney/stealth-receive `/pq` and this package all pass 19/19, and Tacit runs the 15 cases that apply to it in its own CI on every push (see [Who passes](#who-passes)). See [`conformance/README.md`](conformance/README.md).
 
+## Spec-trace vectors (for Lean / FV)
+
+`conformance/spec-trace/` has every intermediate value of keygen, send, scan and the one-time key as ordered steps, for schemeId 3 (41 vectors), ERC-5564 schemeId 1 (14) and a DRAFT ML-KEM-1024 suite (13, not in ERC-8441), with a JSON Schema and reference op semantics. See [conformance/spec-trace/README.md](conformance/spec-trace/README.md).
+
 ## Soundness notes
 
 [`SOUNDNESS.md`](SOUNDNESS.md) lists the 11 invariants of scheme 3 this package keeps, what each rests on, the test that fails if it breaks (`npx vitest run tests/soundness.test.ts`), and what is out of scope (spending is still ECDSA, no external audit).
