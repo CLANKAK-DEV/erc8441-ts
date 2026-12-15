@@ -4,10 +4,16 @@ import { describe, expect, it } from 'vitest';
 import { CT_LENGTH, EK_LENGTH, META_ADDRESS_LENGTH, EPHEMERAL_PUBKEY_LENGTH } from '../src/constants.ts';
 import { ML_KEM_1024, ML_KEM_768 } from '../src/kem.ts';
 import {
+  DEFAULT_PQ_FRAME_SCHEME,
+  LEANSPHINCS160_PK_LENGTH,
+  LEANSPHINCS160_SIG_LENGTH,
   LEANSPHINCS_PK_LENGTH,
   LEANSPHINCS_SIG_LENGTH,
   MLDSA44_PK_LENGTH,
   MLDSA44_SIG_LENGTH,
+  MLDSA65_PK_LENGTH,
+  MLDSA65_SIG_LENGTH,
+  PQ_FRAME_SCHEMES,
 } from '../src/eip8141.ts';
 import { viewTag } from '../src/offset.ts';
 
@@ -44,6 +50,20 @@ describe('160-bit security table matches the code', () => {
     expect(LEANSPHINCS_PK_LENGTH / 2 * 8).toBe(144);
     expect(LEANSPHINCS_SIG_LENGTH).toBe(5646);
     expect(doc).toContain('36-byte pk, 5646-byte signature');
+  });
+
+  it('rows 12 and 13 status: 160-bit sets are the default, the old ones are opt-in', () => {
+    expect(DEFAULT_PQ_FRAME_SCHEME).toBe('leansphincs-160');
+    expect(LEANSPHINCS160_PK_LENGTH / 2 * 8).toBe(160);
+    expect(LEANSPHINCS160_SIG_LENGTH).toBe(6772);
+    expect(MLDSA65_PK_LENGTH - MLDSA44_PK_LENGTH).toBe(640);
+    expect(MLDSA65_SIG_LENGTH - MLDSA44_SIG_LENGTH).toBe(889);
+    expect(PQ_FRAME_SCHEMES['ml-dsa-44'].meets160).toBe(false);
+    expect(PQ_FRAME_SCHEMES.leansphincs.meets160).toBe(false);
+    for (const s of ['pk 1952 B (+640)', 'signature 3309 B (+889)', '40-byte pk, 6772-byte signature', 'allowBelow160']) expect(doc).toContain(s);
+    const note = readFileSync(new URL('../docs/SCHEME3-160.md', import.meta.url), 'utf8');
+    expect(note).toContain('30775/6');
+    expect(note).not.toMatch(/[\u2013\u2014]/);
   });
 
   it('rows 7 and 8: a 20-byte address gives 160-bit preimage and 80-bit collision', () => {

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+Changed (160-bit defaults, 15 December 2026, breaking for EIP-8141 frame callers)
+- EIP-8141 frame helpers default to 160-bit parameter sets (Magicians 30775). New schemes `leansphincs-160` (ethereum/lean-sphincs b8baf1b: 40-byte pk, 6772-byte signature, 40-byte message, context `leanSPHINCS:160-v1`) and `ml-dsa-65` (1952-byte pk, 3309-byte signature). Both have `verifier: null` until an EIP assigns an address.
+- `pqClaimKey`, `buildPqFrameProof`, `parsePqFrameProof` and `encodePqVerifierInput` throw `invalid-suite` for `ml-dsa-44` and the 144-bit `leansphincs` set unless called with `{ allowBelow160: true }`. The ML-DSA-44 named helpers (`buildMldsa44FrameProof`, `signMldsa44Frame`, `mldsa44VerifierModel`, ...) are unchanged: naming the set is the opt-in.
+- `buildLeanSphincsFrameProof(pk, sig, options?)` and `leanSphincsSignedMessage(msg, options?)` default to `leansphincs-160`. The 144-bit set that EIP-8141's 0x81a3 checks today needs `{ scheme: 'leansphincs', allowBelow160: true }`. The 160-bit signed message is `msg || 8 zero bytes` (lean-sphincs `MSG_LEN = 40`), provisional until EIP-8141 specifies the set.
+- `assertVerifierPinned` needs an explicit `address` for a 160-bit set (no default address).
+
+Added
+- `DEFAULT_PQ_FRAME_SCHEME`, `LEANSPHINCS160_*` and `MLDSA65_*` constants, `signMldsa65Frame`, `mldsa65VerifierModel`, types `PqFrameOptions` and `LeanSphincsScheme`. `PQ_FRAME_SCHEMES` entries gain `securityBits` and `meets160`. `PQ_PARAM_SET_IDS` covers the new sets.
+- `docs/SCHEME3-160.md`: where scheme 3 stands against the 160-bit target (Vitalik's post and reply 6). `docs/SECURITY-LEVEL-160.md` rows 12 to 14 gain a status line; title says review, not audit.
+- Tests: `tests/pq-160.test.ts` (8 tests) and a new row 12/13 status test in `tests/security-level-160.test.ts`. `tests/eip8141-claimkey.test.ts` now names the opt-in.
+- Not changed: ERC-8543 recovery keys stay ML-DSA-44 (alg 0xd1), because the deployed registry and EIP-7932 define no ML-DSA-65 type.
+
 Added (spec-trace vectors, 15 December 2026)
 - `conformance/spec-trace/`: step-by-step vectors with every intermediate value (ss_ec, ss_pq, combiner input, ss, offset base and offset, stealth_pk, address, view tag, epk || ct, one-time key) for ERC-8441 schemeId 3 (10 positive, 21 negative, 10 mismatch), ERC-5564 schemeId 1 (6, 5, 3) and a DRAFT ML-KEM-1024 suite (4, 8, 1; not in ERC-8441, no schemeId). JSON Schema in `schema.json`, reference op semantics in `ops.ts`, generator `npm run spec-trace`. Meant for a Lean / FV harness to replay step by step.
 - `tests/spec-trace.test.ts`: byte-identical regeneration, schema validation (ajv, new dev dependency), full step replay, and cross-checks against the spec oracle, V3-09, `conformance/generated.json` and @ephmoney/stealth-receive. The conformance suite is unchanged (19/19).
