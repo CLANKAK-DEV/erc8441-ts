@@ -21,6 +21,8 @@ Dependencies: `@noble/curves`, `@noble/hashes`, `@noble/post-quantum`, and `@scu
 
 What scheme 3 protects against a quantum attacker, and what it does not: [docs/PQ-STATUS.md](docs/PQ-STATUS.md).
 
+Every scheme 3 component scored against the 160-bit long-term security level (classical and quantum bits, verdict and mitigation per row): [docs/SECURITY-LEVEL-160.md](docs/SECURITY-LEVEL-160.md).
+
 ## Verify your implementation in 60 seconds
 
 Needs Node 22.18 or later to run the conformance suite, the benchmark and the scripts (they are TypeScript run directly by Node). The library itself (`dist/`) needs Node 20.19 or later, which is what `engines` in `package.json` says.
