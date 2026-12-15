@@ -1,0 +1,51 @@
+name: release-check
+
+# Runs the same steps a publish would, without publishing:
+# build, npm pack, install the tarball in an empty project and import it.
+# Catches a broken "exports"/"files" list, a missing CHANGELOG entry for the
+# package.json version, and files that should never ship (keys, .env, tests).
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: CHANGELOG has an entry for the package.json version
+        run: |
+          v=$(node -p "require('./package.json').version")
+          grep -Eq "^## \[?$v\]?( |$)" CHANGELOG.md || { echo "CHANGELOG.md has no '## $v' heading"; exit 1; }
+      - name: Tarball contents are safe
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e '
+            const files = require("./pack.json")[0].files.map(f => f.path);
+            const bad = files.filter(p => /(^|\/)(\.env|.*\.pem|.*\.key|id_rsa|keystore)|(^|\/)(test|tests)\//i.test(p));
+            console.log(files.length + " files in tarball");
+            if (bad.length) { console.error("must not ship:", bad); process.exit(1); }
+          '
+      - name: Install the tarball in an empty project and import it
+        run: |
+          tgz=$(npm pack --silent | tail -1)
+          name=$(node -p "require('./package.json').name")
+          mkdir -p /tmp/consumer && cd /tmp/consumer
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$GITHUB_WORKSPACE/$tgz"
+          node --input-type=module -e "const m = await import('$name'); const k = Object.keys(m); if (!k.length) throw new Error('no exports'); console.log(k.length + ' exports from $name');"
