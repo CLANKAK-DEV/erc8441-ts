@@ -35,7 +35,7 @@ export const EMPTY_CODE_HASH: string = toHex(keccak_256(new Uint8Array(0)));
 
 export type VerifierPin = {
   scheme: PqFrameScheme;
-  /** Verifier address on this chain. Defaults to the scheme's provisional EIP-8141 address. */
+  /** Verifier address on this chain. Defaults to the scheme's provisional EIP-8141 address; required for a 160-bit set, which has none yet. */
   address?: string;
   /** Parameter set the caller reviewed, e.g. PQ_PARAM_SET_IDS.leansphincs. */
   paramSet: string;
@@ -77,7 +77,7 @@ export async function assertVerifierPinned(pin: VerifierPin, io: VerifierIo, kat
   const params = Object.prototype.hasOwnProperty.call(PQ_FRAME_SCHEMES, pin.scheme) ? PQ_FRAME_SCHEMES[pin.scheme] : undefined;
   if (!params) throw new StealthError('invalid-suite', 'unknown EIP-8141 proof scheme: ' + String(pin.scheme));
 
-  const address = (pin.address ?? params.verifier).toLowerCase();
+  const address = (pin.address ?? params.verifier ?? '').toLowerCase();
   if (!isHexAddress(address)) throw new StealthError('unpinned-verifier', 'verifier address is not a 20-byte address');
 
   const expectedSet = PQ_PARAM_SET_IDS[pin.scheme];

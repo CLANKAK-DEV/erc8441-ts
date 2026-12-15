@@ -169,8 +169,17 @@ export {
   leanSphincsSignedMessage,
   parsePqFrameProof,
   pqClaimKey,
+  DEFAULT_PQ_FRAME_SCHEME,
+  LEANSPHINCS160_CONTEXT,
+  LEANSPHINCS160_MSG_LENGTH,
+  LEANSPHINCS160_PK_LENGTH,
+  LEANSPHINCS160_SIG_LENGTH,
+  MLDSA65_PK_LENGTH,
+  MLDSA65_SIG_LENGTH,
+  mldsa65VerifierModel,
+  signMldsa65Frame,
 } from './eip8141.ts';
-export type { Mldsa44FrameProof, PqFrameProof, PqFrameScheme } from './eip8141.ts';
+export type { LeanSphincsScheme, Mldsa44FrameProof, PqFrameOptions, PqFrameProof, PqFrameScheme } from './eip8141.ts';
 export {
   EMPTY_CODE_HASH,
   PQ_PARAM_SET_IDS,
