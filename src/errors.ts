@@ -12,7 +12,8 @@ export type StealthErrorCode =
   | 'invalid-suite'
   | 'downgrade-refused'
   | 'unsupported-backup'
-  | 'backup-checksum';
+  | 'backup-checksum'
+  | 'unpinned-verifier';
 
 /** Every failure this package throws on purpose. `code` is stable, `message` is for humans. */
 export class StealthError extends Error {
