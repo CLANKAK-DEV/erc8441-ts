@@ -3,7 +3,7 @@
  * `node conformance/generate.ts`. The file is frozen and reviewed like a vector file; an
  * implementation under test never regenerates it.
  */
-import { writeFileSync } from 'node:fs';
+import { checkConformanceComplete, runGenerator, writeAtomic } from './complete.ts';
 
 import { sha256 } from '@noble/hashes/sha2.js';
 import { concatBytes, utf8ToBytes } from '@noble/hashes/utils.js';
@@ -39,8 +39,10 @@ const paymentsA = Array.from({ length: 8 }, (_, i) => {
 });
 const paymentB = pay(B.metaAddress, 'B/0');
 
-writeFileSync(
-  new URL('./generated.json', import.meta.url),
-  JSON.stringify({ version: 1, generatedBy: 'erc8441-ts conformance/generate.ts', recipients: { A, B }, paymentsA, paymentB }, null, 1) + '\n',
-);
-console.log('wrote conformance/generated.json');
+runGenerator(() => {
+  const text =
+    JSON.stringify({ version: 1, generatedBy: 'erc8441-ts conformance/generate.ts', recipients: { A, B }, paymentsA, paymentB }, null, 1) + '\n';
+  checkConformanceComplete(text);
+  writeAtomic(new URL('./generated.json', import.meta.url), text);
+  console.log('wrote conformance/generated.json');
+});

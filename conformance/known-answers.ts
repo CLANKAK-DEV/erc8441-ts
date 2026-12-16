@@ -10,8 +10,9 @@
  * same esk and m labels), so the two files agree. Recipients C, D and E are derived from fixed
  * labels under their own domain.
  */
-import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+
+import { checkKnownAnswersComplete, runGenerator, writeAtomic } from './complete.ts';
 
 import { sha256 } from '@noble/hashes/sha2.js';
 import { concatBytes, utf8ToBytes } from '@noble/hashes/utils.js';
@@ -99,6 +100,10 @@ export function buildKnownAnswers(): KnownAnswerFile {
 export const serializeKnownAnswers = (file: KnownAnswerFile): string => JSON.stringify(file, null, 1) + '\n';
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  writeFileSync(KNOWN_ANSWERS_PATH, serializeKnownAnswers(buildKnownAnswers()));
-  console.log('wrote tests/vectors/scheme3-known-answers.json');
+  runGenerator(() => {
+    const text = serializeKnownAnswers(buildKnownAnswers());
+    checkKnownAnswersComplete(text);
+    writeAtomic(KNOWN_ANSWERS_PATH, text);
+    console.log('wrote tests/vectors/scheme3-known-answers.json');
+  });
 }
