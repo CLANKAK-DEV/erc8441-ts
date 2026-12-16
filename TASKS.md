@@ -19,7 +19,7 @@ Required checks for every task: `npm run typecheck && npm run lint && npm test &
 
 ## T2: Update the README test count and test file table
 
-- Status: open
+- Status: in progress (PR #30)
 - Why: README "Tests" says "The suite is 198 tests across 17 files." On `main` on 13 Dec 2026, `npm test` reports 294 passed across 27 files. The table does not list newer files such as `backup-check`, `conformance`, `eip8141`, `eip8141-claimkey`, `erc8499`, `erc8499-master`, `estimates`, `hash-length`, `receiver`, `selection-downgrade`, `soundness`.
 - Do: update the count and file number, and add one row per missing test file with the vectors it runs.
 - Acceptance criteria:
