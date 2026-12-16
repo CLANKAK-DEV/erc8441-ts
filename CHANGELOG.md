@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+Added (40-byte leanSPHINCS profile, behind a flag, 16 December 2026)
+- Tracks ethereum/EIPs PRs 12930, 12931 and 12932 (open): `keccak40` (first 40 bytes of the Keccak-256 sponge, the first 32 equal `keccak256`), `leanSphincs160Message({ profile })`, `encodeProofClaim`, `proofClaimLength` and `resolveProofClaim` (32 or 40 zero bytes stand for the signature hash of that length).
+- Off by default: `LEANSPHINCS40_DEFAULT_PROFILE = 'pad8'` keeps today's 32-byte msg plus 8 zero bytes. `{ profile: 'sighash40' }` is the opt-in and refuses a 32-byte digest. Nothing existing changes.
+- Tests: `tests/leansphincs-40-profile.test.ts` (10 tests).
+
 Changed (ERC-8499 sub-roots, ethereum/ERCs PR 2370 merged, breaking)
 - Every ERC-8499 seed and application secret is derived from a **sub-root**, never from the root `R` directly. For the same phrase `S` and `R` are unchanged and every seed, secret and fingerprint differs. Declared in `docs/ERC-8499-SUBROOTS.md` and in the ERC's Backwards Compatibility section.
 - The fingerprint of a sub-root is `HKDF-Expand(K, 0x05 || be16(4), 4)` (8 hex digits). It is no longer the first 4 bytes of SHA-256 of the `SLH-DSA-SHA2-128s` public key.
