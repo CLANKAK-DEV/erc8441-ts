@@ -14,6 +14,8 @@ export type GeneratedStealthAddress = {
   ephemeralPubKey: Uint8Array;
   /** `view_tag(ss)`, 0 to 255. Goes first in `metadata`. */
   viewTag: number;
+  /** The `schemeId` of the suite that made it. `encodeAnnounceFor` refuses to announce it under another one. */
+  schemeId?: number;
 };
 
 /** Fixed randomness for tests. Production callers never pass it. */
@@ -48,7 +50,7 @@ function announceOnce(
     return null;
   }
 
-  return { stealthAddress, ephemeralPubKey: concatBytes(epk, ct), viewTag: viewTag(ss) };
+  return { stealthAddress, ephemeralPubKey: concatBytes(epk, ct), viewTag: viewTag(ss), schemeId: suite.schemeId };
 }
 
 /**

@@ -1,9 +1,9 @@
 import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { bigIntToBytes, concatBytes, toHex } from '../src/bytes.ts';
+import { bigIntToBytes, bytesEqual, concatBytes, toHex } from '../src/bytes.ts';
 import { ANNOUNCER } from '../src/constants.ts';
-import { CURVE_ORDER, isValidScalar, publicKeyOf, randomScalar } from '../src/curve.ts';
+import { checksumAddress, CURVE_ORDER, isValidScalar, publicKeyOf, randomScalar } from '../src/curve.ts';
 import {
   ANNOUNCEMENT_TOPIC,
   computeStealthKey,
@@ -287,5 +287,98 @@ describe('spec nits: a zero stealth key and the point at infinity', () => {
     const minus = secp256k1.Point.BASE.multiply(CURVE_ORDER - offset).toBytes(true);
 
     expect(deriveStealthAddress(minus, ss)).toBeNull();
+  });
+});
+
+describe('follow-ups from the review of PR 18', () => {
+  it('scanLog copies metadata passed as a Node Buffer', () => {
+    const { generated, announcement } = pay();
+    const expected = nativeTransferMetadata(generated.viewTag, 5n);
+    const source = Buffer.from(expected);
+    const [found] = scanLog(set, [{ ...announcement, metadata: source }]);
+
+    source.fill(0);
+    expect(found!.metadata).toEqual(expected);
+    expect(found!.announcements[0]!.metadata).toEqual(expected);
+
+    found!.metadata.fill(0);
+    expect(found!.announcements[0]!.metadata).toEqual(expected);
+  });
+
+  it('scanLog gives the same output as the old pairwise lookup over 2,000 random repeats', () => {
+    // mulberry32, so a failure repeats.
+    let state = 0x8441;
+    const random = (n: number) => {
+      state = (state + 0x6d2b79f5) | 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+
+      return ((t ^ (t >>> 14)) >>> 0) % n;
+    };
+    const callers = [undefined, ...Array.from({ length: 12 }, (_, i) => checksumAddress(new Uint8Array(20).fill(i)))];
+    // One address with a single metadata (never a conflict), one with many, one that is only replayed.
+    const payments = [{ metadata: 1, callers: callers.length }, { metadata: 40, callers: callers.length }, { metadata: 1, callers: 1 }]
+      .map((pool) => ({ ...pay(), pool }));
+    const log = Array.from({ length: 2000 }, () => {
+      const { generated, announcement, pool } = payments[random(payments.length)]!;
+      const caller = callers[random(pool.callers)];
+
+      return {
+        ...announcement,
+        metadata: nativeTransferMetadata(generated.viewTag, BigInt(random(pool.metadata))),
+        ...(caller === undefined ? {} : { caller }),
+      };
+    });
+
+    // The logic scanLog had before, without the scan: every announcement here matches.
+    type Entry = { address: string; metadata: Uint8Array; announcements: { metadata: Uint8Array; caller?: string }[]; metadataConflict: boolean };
+    const old: Entry[] = [];
+
+    for (const { stealthAddress: address, metadata, caller } of log) {
+      const observed = caller === undefined ? { metadata } : { metadata, caller };
+      const known = old.find((entry) => entry.address === address);
+
+      if (known === undefined) {
+        old.push({ address, metadata, announcements: [observed], metadataConflict: false });
+      } else if (!known.announcements.some((other) => bytesEqual(other.metadata, metadata) && other.caller === caller)) {
+        known.announcements.push(observed);
+        known.metadataConflict = known.announcements.some((other) => !bytesEqual(other.metadata, known.metadata));
+      }
+    }
+
+    const found = scanLog(set, log).map(({ match, metadata, announcements, metadataConflict }) => ({ address: match.stealthAddress, metadata, announcements, metadataConflict }));
+
+    expect(found).toEqual(old);
+    expect(found.map((entry) => entry.metadataConflict).sort()).toEqual([false, false, true]);
+  }, 60_000);
+
+  it('encodeAnnounceFor refuses a schemeId the address was not generated under', () => {
+    const code = (fn: () => unknown) => {
+      try {
+        fn();
+      } catch (error) {
+        return error instanceof StealthError ? error.code : error;
+      }
+
+      return 'no error';
+    };
+    const none = new Uint8Array(0);
+    const { generated } = pay();
+    const { schemeId, ...bare } = generated;
+    const classical = { ...bare, ephemeralPubKey: bare.ephemeralPubKey.slice(0, 33) };
+
+    expect(schemeId).toBe(3);
+    expect(code(() => encodeAnnounceFor(generated, none, 1))).toBe('invalid-suite');
+    expect(code(() => encodeAnnounceFor(generated, none, 4))).toBe('invalid-suite');
+    expect(code(() => encodeAnnounceFor({ ...classical, schemeId: 1 }, none, 3))).toBe('invalid-suite');
+
+    // Without a schemeId on the object, the length decides.
+    expect(code(() => encodeAnnounceFor(bare, none, 1))).toBe('invalid-length');
+    expect(code(() => encodeAnnounceFor(classical, none, 3))).toBe('invalid-length');
+
+    expect(encodeAnnounceFor(generated)).toBe(encodeAnnounceFor(bare));
+    expect(encodeAnnounceFor(generated, none, 3)).toBe(encodeAnnounceFor(generated));
+    expect(encodeAnnounceFor({ ...classical, schemeId: 1 }, none, 1)).toBe(encodeAnnounceFor(classical, none, 1));
   });
 });

@@ -50,7 +50,7 @@ Required checks for every task: `npm run typecheck && npm run lint && npm test &
 
 ## T5: CodeRabbit follow-ups from PR #18 (three small fixes with tests)
 
-- Status: open
+- Status: in progress (PR #31)
 - Why: three non-blocking CodeRabbit notes on the merged PR #18 (review findings of 14 Dec 2026).
 - Do, one commit per item, each with a test in `tests/external-review.test.ts` (or a new `tests/review-followups.test.ts`):
   1. `src/selection.ts` `scanLog`: `announcement.metadata.slice()` returns a view that shares memory when the input is a Node `Buffer` (Buffer.slice is not a copy). Copy with `Uint8Array.from(announcement.metadata)` (also for the `observed.metadata.slice()` on the entry). Test: pass a `Buffer` metadata, mutate the source after `scanLog`, the returned `metadata` and `announcements[].metadata` stay unchanged.

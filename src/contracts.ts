@@ -6,6 +6,7 @@ import { checksumAddress, parseCompressedPoint } from './curve.ts';
 import { POINT_LENGTH, SCHEME_ID } from './constants.ts';
 import { StealthError } from './errors.ts';
 import { decodeMetaAddress, type MetaAddress } from './meta.ts';
+import { SCHEME_1_ID } from './privacy.ts';
 import type { GeneratedStealthAddress } from './sender.ts';
 import { SCHEME_3, suiteFor, type HybridSuite } from './suite.ts';
 
@@ -71,12 +72,25 @@ export function encodeAnnounce(call: AnnouncementCall): Hex {
  * Calldata for `announce` built from what `generateStealthAddress` returned, so the address, the
  * `epk || ct` and the view tag cannot be mixed up. `tokenMetadata` is the optional ERC-5564 part
  * that follows the view tag, for example `nativeTransferMetadata(generated.viewTag, amount).slice(1)`.
+ *
+ * `schemeId` must be the one the address was generated under, or no scanner finds the payment: a
+ * different one throws `invalid-suite`. A `generated` without a `schemeId` is checked by the length
+ * of its `ephemeralPubKey`, also under schemeId 1 (33 bytes), and throws `invalid-length`.
  */
 export function encodeAnnounceFor(
   generated: GeneratedStealthAddress,
   tokenMetadata: Uint8Array = new Uint8Array(0),
   schemeId: number = SCHEME_ID,
 ): Hex {
+  if (generated.schemeId !== undefined && generated.schemeId !== schemeId) {
+    throw new StealthError('invalid-suite', `the stealth address was generated under schemeId ${generated.schemeId}, not ${schemeId}`);
+  }
+
+  // encodeAnnounce checks the length for registered hybrid suites; schemeId 1 is not one of them.
+  if (schemeId === SCHEME_1_ID && generated.ephemeralPubKey.length !== POINT_LENGTH) {
+    throw new StealthError('invalid-length', `ephemeralPubKey must be ${POINT_LENGTH} bytes under schemeId ${schemeId}, got ${generated.ephemeralPubKey.length}`);
+  }
+
   return encodeAnnounce({
     schemeId,
     stealthAddress: generated.stealthAddress,

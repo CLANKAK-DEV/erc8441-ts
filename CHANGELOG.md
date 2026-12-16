@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+Fixed (follow-ups from the review of PR 18, 16 December 2026)
+- Changed: `encodeAnnounceFor` throws `invalid-suite` when its `schemeId` argument is not the one the address was generated under (it used to encode an announcement no scanner finds). `generateStealthAddress` now returns that `schemeId`. The field is optional in the type; without it the `ephemeralPubKey` length is checked, also under schemeId 1.
+- `scanLog` copies `metadata` given as a Node `Buffer`; the returned metadata used to share the caller's memory.
+- `scanLog` looks up repeats of an address in a `Set` instead of comparing every pair. Same output.
+
 Added (40-byte leanSPHINCS profile, behind a flag, 16 December 2026)
 - Tracks ethereum/EIPs PRs 12930, 12931 and 12932 (open): `keccak40` (first 40 bytes of the Keccak-256 sponge, the first 32 equal `keccak256`), `leanSphincs160Message({ profile })`, `encodeProofClaim`, `proofClaimLength` and `resolveProofClaim` (32 or 40 zero bytes stand for the signature hash of that length).
 - Off by default: `LEANSPHINCS40_DEFAULT_PROFILE = 'pad8'` keeps today's 32-byte msg plus 8 zero bytes. `{ profile: 'sighash40' }` is the opt-in and refuses a 32-byte digest. Nothing existing changes.
