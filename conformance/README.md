@@ -19,6 +19,26 @@ Add `--json report.json` for a machine-readable report and `--name "..."` to lab
 
 For formal verification or a step-by-step comparison, `spec-trace/` records every intermediate value of keygen, send and scan (schemeId 3, schemeId 1, and a draft ML-KEM-1024 suite) with a JSON Schema. See `spec-trace/README.md`.
 
+## Known-answer vectors
+
+`tests/vectors/scheme3-known-answers.json` (issue #15) is a flat list of 12 scheme 3 payments for implementations that want to check themselves without an adapter or this runner. Regenerate it with `npm run known-answers` (`conformance/known-answers.ts`); the output is byte-identical on every run, and `tests/known-answers.test.ts` checks that.
+
+Each entry in `vectors` has:
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `recipient` | label; recipients A and B are the ones in `generated.json` (same seeds, same payments), C, D and E come from fixed labels |
+| `seed` | 128-byte keygen seed (Section 2.1) |
+| `metaAddress` | expected 1250-byte meta-address from `seed` |
+| `trackingKey`, `spendingKey` | expected 96-byte tracking key (viewing_ec, d, z) and 32-byte spending key from `seed` |
+| `esk`, `m` | fixed 32-byte secp256k1 ephemeral secret and 32-byte ML-KEM encapsulation randomness |
+| `stealthAddress` | expected stealth address (EIP-55 checksummed) |
+| `ephemeralPubKey` | expected 1121-byte ephemeralPubKey (33-byte compressed epk, then the 1088-byte ciphertext) |
+| `viewTag` | expected view tag, an integer 0..255 (`metadata[0]`) |
+| `stealthKey` | expected one-time private key; its secp256k1 address is `stealthAddress` |
+
+Byte strings are `0x` lowercase hex. To use it from another language: for every vector run keygen on `seed` and compare `metaAddress`, `trackingKey` and `spendingKey`; run generateStealthAddress on `metaAddress` with `esk` and `m` as the sender randomness and compare `stealthAddress` (case-insensitive), `ephemeralPubKey` and `viewTag`; scan an announcement with that address, ephemeralPubKey and metadata `[viewTag]` and expect a match; derive the one-time key and compare `stealthKey`.
+
 ## The adapter
 
 See `adapter.ts`. Every byte string is `0x` hex.

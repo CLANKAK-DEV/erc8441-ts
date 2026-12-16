@@ -7,7 +7,7 @@ Required checks for every task: `npm run typecheck && npm run lint && npm test &
 
 ## T1: Cross-implementation known-answer vectors for scheme 3 (issue #15)
 
-- Status: open
+- Status: in progress (PR #24)
 - Why: open issue #15. `tests/vectors/scheme3-known-answers.json` does not exist. `conformance/generated.json` already holds recipients A and B with fixed payments, but it is tied to the conformance runner format.
 - Do: add a generator that writes `tests/vectors/scheme3-known-answers.json` with at least 10 vectors. Each vector: seed (hex, 128 bytes), meta-address, fixed `esk` and `m`, expected stealth address, ephemeral public key, view tag, expected one-time private key. Reuse the deterministic recipients and payments from `conformance/generate.ts` where possible, plus more recipients derived from fixed labels. Add a `tests/` test that loads the file and checks every vector, and a short section in `conformance/README.md` on the format and how another language uses it.
 - Acceptance criteria:

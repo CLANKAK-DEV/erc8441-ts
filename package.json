@@ -35,6 +35,7 @@
     "test": "vitest run",
     "conformance": "node conformance/run.ts",
     "spec-trace": "node conformance/spec-trace/generate.ts",
+    "known-answers": "node conformance/known-answers.ts",
     "conformance:rust-ref": "cargo build -q --release --manifest-path conformance/adapters/rust-ref/Cargo.toml && node conformance/run.ts --name \"namnc/pq-stealth-scheme3-public 9e05321 (ERC-8441 author reference)\" --cmd conformance/adapters/rust-ref/target/release/erc8441-conformance-rust-ref",
     "conformance:tacit": "node conformance/run.ts conformance/adapters/tacit.ts",
     "bench": "node bench/run.ts 7 bench/results.json",
