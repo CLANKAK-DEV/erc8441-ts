@@ -1,6 +1,6 @@
 # Spec coverage: ERC-8441 requirements and the tests that pin them
 
-This file maps every requirement of ERC-8441 sections 1 to 3 to the code that implements it and to the test that fails when it is broken.
+This file maps every requirement of ERC-8441 sections 1 to 3 to the code that implements it and to the tests that cover it.
 
 ## What was compared
 
@@ -15,7 +15,7 @@ This file maps every requirement of ERC-8441 sections 1 to 3 to the code that im
 - Level `rule` is normative text without a key word: the rows of the table in section 2.7, the method behaviour in section 2.8, the redraw steps in section 2.4 and the lengths in section 3. It is treated like a MUST here.
 - `MAY` sentences are permissions. They have no row.
 - Coverage names a test as file, then exact test name. `Reason:` says why no library test can decide the row, or which part is left to the caller.
-- A test is cited only when it fails if the requirement is broken in `src/`.
+- The tests in `tests/spec-coverage.test.ts` were tried against deliberate breaks of `src/`, with a few exceptions. Tests in other files were matched to their row by reading them.
 - `tests/spec-coverage.test.ts` checks this file: every cited file and test name exists, no row has an empty coverage cell, and the counts below match the rows.
 
 ## Counts
