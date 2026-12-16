@@ -6,6 +6,7 @@ import { fromHex, toHex, utf8ToBytes } from '../src/bytes.ts';
 import {
   backupSeedFromPhrase,
   backupSeedFromPhraseLegacy,
+  backupSeedFromPhraseSubRoot,
   deriveBackup,
   erc8499AppSecret,
   erc8499Info,
@@ -96,6 +97,19 @@ describe('ERC-8543: E from an existing phrase (ERC-8499)', () => {
   it('the default backupSeedFromPhrase is E under the sub-root erc-8543/registry', () => {
     expect(toHex(backupSeedFromPhrase(B.phrase.mnemonic, B.phrase.passphrase))).toBe('0x' + V.erc8543E.E);
     expect(toHex(backupSeedFromPhrase(B.phrase.mnemonic, B.phrase.passphrase))).not.toBe('0x' + B.phrase.E.replace(/^0x/, ''));
+  });
+
+  it('the default is the sub-root E with a passphrase too, and backupSeedFromPhraseSubRoot stays the same function', () => {
+    // Independently computed with scripts/erc8499-vectors.py (Python standard library): phrase abandon x23 art, passphrase TREZOR.
+    const phrase = B.phrase.mnemonic;
+
+    expect(toHex(backupSeedFromPhrase(phrase, 'TREZOR'))).toBe('0xf86c60fe794eb35324a87c5547ef1f05c296d59ad73eaf4065d0c1454f5748ca');
+    expect(toHex(backupSeedFromPhraseLegacy(phrase, 'TREZOR'))).toBe('0x730c74ee7f4002dd7bf60827d09139f3ced4dd4d1c8d7210eec9d28f92b7d77c');
+
+    for (const passphrase of ['', 'TREZOR']) {
+      expect(toHex(backupSeedFromPhraseSubRoot(phrase, passphrase))).toBe(toHex(backupSeedFromPhrase(phrase, passphrase)));
+      expect(toHex(backupSeedFromPhraseLegacy(phrase, passphrase))).not.toBe(toHex(backupSeedFromPhrase(phrase, passphrase)));
+    }
   });
 
   it('the root itself under example.app.gas gives the pre-sub-root ERC-8499 value (legacy, kept to show the break)', () => {
