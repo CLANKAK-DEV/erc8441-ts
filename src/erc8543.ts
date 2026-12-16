@@ -8,7 +8,7 @@ import { addressBytes20 } from './abi.ts';
 import { assertLength, bigIntToBytes, bytesEqual, bytesToBigInt, concatBytes, fromHex, toHex, utf8ToBytes, type Hex } from './bytes.ts';
 import { checksumAddress } from './curve.ts';
 import { deriveKeys } from './derive.ts';
-import { erc8499AppSecret, erc8499Root } from './erc8499.ts';
+import { erc8499AppSecret, erc8499Root, erc8499SubRoot } from './erc8499.ts';
 import { StealthError } from './errors.ts';
 import type { KeyGenOutput } from './keys.ts';
 import { SCHEME_3, type HybridSuite } from './suite.ts';
@@ -132,8 +132,11 @@ export function wordsToBackupSeed(words: string): Uint8Array {
 }
 
 /**
- * `E` from a phrase the wallet already has, as ERC-8543 recommends: the ERC-8499 application secret
- * for account `0` under the label `PQRecoveryRegistry/E/v1`. The same words then restore the
+ * `E` from a phrase the wallet already has, as the ERC-8543 draft text (ethereum/ERCs PR 2313 at
+ * af759c05) still writes it: the ERC-8499 application secret for account `0` under the label
+ * `PQRecoveryRegistry/E/v1`, taken from the root `R`. Merged ERC-8499 now forbids deriving from a root,
+ * so this stays only to restore registrations made with it. New backups use
+ * `backupSeedFromPhraseSubRoot`. See docs/ERC-8499-SUBROOTS.md. The same words then restore the
  * account, its committed key and its rotation secrets in any ERC-8543 wallet, with no second backup.
  * Hash functions only (PBKDF2, HKDF-SHA512); nothing passes through BIP-32. Secret.
  */
@@ -148,6 +151,30 @@ export function backupSeedFromPhrase(phrase: string, passphrase = ''): Uint8Arra
     return seed;
   } finally {
     root.fill(0);
+  }
+}
+
+/** Sub-root label for ERC-8543's `E` agreed in ethereum/ERCs PR 2313 (not yet in the ERC-8543 text). */
+export const ERC8543_E_SUB_ROOT_LABEL = 'erc-8543/registry';
+
+/**
+ * `E` under merged ERC-8499: `K = sub-root(R, "erc-8543/registry")`, then the application secret for
+ * account `0` under `PQRecoveryRegistry/E/v1` from `K`. Gives a different `E` than
+ * `backupSeedFromPhrase` for the same phrase. Provisional until ERC-8543 names the sub-root. Secret.
+ */
+export function backupSeedFromPhraseSubRoot(phrase: string, passphrase = ''): Uint8Array {
+  const root = erc8499Root(phrase, passphrase);
+  const subRoot = erc8499SubRoot(root, ERC8543_E_SUB_ROOT_LABEL);
+
+  try {
+    const seed = erc8499AppSecret(subRoot, ERC8543_E_LABEL, 0, BACKUP_SEED_LENGTH);
+
+    assertSeed(seed);
+
+    return seed;
+  } finally {
+    root.fill(0);
+    subRoot.fill(0);
   }
 }
 
