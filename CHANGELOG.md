@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+Changed (ERC-8499 sub-roots, ethereum/ERCs PR 2370 merged, breaking)
+- Every ERC-8499 seed and application secret is derived from a **sub-root**, never from the root `R` directly. For the same phrase `S` and `R` are unchanged and every seed, secret and fingerprint differs. Declared in `docs/ERC-8499-SUBROOTS.md` and in the ERC's Backwards Compatibility section.
+- The fingerprint of a sub-root is `HKDF-Expand(K, 0x05 || be16(4), 4)` (8 hex digits). It is no longer the first 4 bytes of SHA-256 of the `SLH-DSA-SHA2-128s` public key.
+- `backupSeedFromPhrase` still returns the pre-sub-root `E` (from `R`) so ERC-8543 registrations made against the draft text at `af759c05` can be restored. New backups use `backupSeedFromPhraseSubRoot` under the sub-root `erc-8543/registry` (PR 2313 agreement, provisional).
+
+Added
+- `erc8499SubRoot`, `erc8499SubRootInfo`, `erc8499ChainSubRoot`, `erc8499StatelessSeed`, `erc8499StatefulSeed`, `erc8499Fingerprint`, `isErc8499ChainLabel`, `ERC8499_PURPOSE_SUB_ROOT`, `ERC8499_PURPOSE_FINGERPRINT`, `ERC8499_EVM_CHAIN_LABEL`, `backupSeedFromPhraseSubRoot`, `ERC8543_E_SUB_ROOT_LABEL`.
+- `docs/ERC-8499-SUBROOTS.md`, `scripts/erc8499-vectors.py`, `tests/vectors/erc8499-merged.json`, `tests/erc8499-subroots.test.ts`. `tests/vectors/erc8499.json` is kept as the legacy (pre-sub-root) set.
+
 Changed (160-bit defaults, 15 December 2026, breaking for EIP-8141 frame callers)
 - EIP-8141 frame helpers default to 160-bit parameter sets (Magicians 30775). New schemes `leansphincs-160` (ethereum/lean-sphincs b8baf1b: 40-byte pk, 6772-byte signature, 40-byte message, context `leanSPHINCS:160-v1`) and `ml-dsa-65` (1952-byte pk, 3309-byte signature). Both have `verifier: null` until an EIP assigns an address.
 - `pqClaimKey`, `buildPqFrameProof`, `parsePqFrameProof` and `encodePqVerifierInput` throw `invalid-suite` for `ml-dsa-44` and the 144-bit `leansphincs` set unless called with `{ allowBelow160: true }`. The ML-DSA-44 named helpers (`buildMldsa44FrameProof`, `signMldsa44Frame`, `mldsa44VerifierModel`, ...) are unchanged: naming the set is the opt-in.

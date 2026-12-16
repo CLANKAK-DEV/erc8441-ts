@@ -418,7 +418,12 @@ The 24 words only carry the BIP-39 checksum over `E`, which catches a mistyped w
 
 ## E from a phrase the wallet already has (ERC-8499)
 
-A wallet that already has a BIP-39 phrase does not need a second backup. `backupSeedFromPhrase(phrase, passphrase?)` returns `E` as ERC-8543 recommends: the [ERC-8499](https://github.com/ethereum/ERCs/blob/master/ERCS/erc-8499.md) application secret for account `0` under the label `PQRecoveryRegistry/E/v1`, that is `HKDF-Expand(R, 0x03 || be32(0) || be16(32) || len8(label) || label, 32)` with `R = HKDF-Extract("HBKD/v1", BIP39-Seed(M, P))`. Only hash functions are involved, never BIP-32. The phrase `abandon` x23 `art` gives `E = 0x0ae173a0...c678`, the ERC-8543 test case. `tests/erc8499.test.ts` also runs every ERC-8499 root and application-secret vector and its list of inputs to reject.
+A wallet that already has a BIP-39 phrase does not need a second backup.
+
+- `backupSeedFromPhrase(phrase, passphrase?)` returns the `E` the ERC-8543 draft text still names: the [ERC-8499](https://github.com/ethereum/ERCs/blob/master/ERCS/erc-8499.md) application secret for account `0` under the label `PQRecoveryRegistry/E/v1`, taken from the root `R`. Kept so registrations made against that draft can be restored. The phrase `abandon` x23 `art` gives `E = 0x0ae173a0...c678`.
+- `backupSeedFromPhraseSubRoot` takes the same phrase through the sub-root `erc-8543/registry` (agreed in ethereum/ERCs PR 2313, provisional until ERC-8543 names it) and gives a different `E`. Use this for new backups.
+
+Merged ERC-8499 (ethereum/ERCs PR 2370) derives every seed and secret from a **sub-root**, never from `R` directly. See `docs/ERC-8499-SUBROOTS.md`. `tests/erc8499-subroots.test.ts` runs every merged vector, including the fingerprint `aa1ad82d` for `slip44:60`.
 
 ```ts
 const E = backupSeedFromPhrase(phrase);   // same words restore the entry and the stealth keys
