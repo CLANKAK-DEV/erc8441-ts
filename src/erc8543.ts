@@ -132,15 +132,15 @@ export function wordsToBackupSeed(words: string): Uint8Array {
 }
 
 /**
- * `E` from a phrase the wallet already has, as the ERC-8543 draft text (ethereum/ERCs PR 2313 at
- * af759c05) still writes it: the ERC-8499 application secret for account `0` under the label
- * `PQRecoveryRegistry/E/v1`, taken from the root `R`. Merged ERC-8499 now forbids deriving from a root,
- * so this stays only to restore registrations made with it. New backups use
- * `backupSeedFromPhraseSubRoot`. See docs/ERC-8499-SUBROOTS.md. The same words then restore the
+ * Legacy, opt-in: `E` from a phrase the wallet already has, as the ERC-8543 draft text (ethereum/ERCs
+ * PR 2313 at af759c05) writes it: the ERC-8499 application secret for account `0` under the label
+ * `PQRecoveryRegistry/E/v1`, taken from the root `R`. Merged ERC-8499 forbids deriving from a root,
+ * so this exists only to restore registrations made with it. New backups use `backupSeedFromPhrase`,
+ * which derives `E` under the sub-root `erc-8543/registry`. See docs/ERC-8499-SUBROOTS.md. The same words then restore the
  * account, its committed key and its rotation secrets in any ERC-8543 wallet, with no second backup.
  * Hash functions only (PBKDF2, HKDF-SHA512); nothing passes through BIP-32. Secret.
  */
-export function backupSeedFromPhrase(phrase: string, passphrase = ''): Uint8Array {
+export function backupSeedFromPhraseLegacy(phrase: string, passphrase = ''): Uint8Array {
   const root = erc8499Root(phrase, passphrase);
 
   try {
@@ -159,8 +159,10 @@ export const ERC8543_E_SUB_ROOT_LABEL = 'erc-8543/registry';
 
 /**
  * `E` under merged ERC-8499: `K = sub-root(R, "erc-8543/registry")`, then the application secret for
- * account `0` under `PQRecoveryRegistry/E/v1` from `K`. Gives a different `E` than
- * `backupSeedFromPhrase` for the same phrase. Provisional until ERC-8543 names the sub-root. Secret.
+ * account `0` under `PQRecoveryRegistry/E/v1` from `K`. This is the same function as
+ * `backupSeedFromPhrase`; the name stays for callers that adopted it before it became the default.
+ * Gives a different `E` than `backupSeedFromPhraseLegacy` for the same phrase. Provisional until
+ * ERC-8543 names the sub-root. Secret.
  */
 export function backupSeedFromPhraseSubRoot(phrase: string, passphrase = ''): Uint8Array {
   const root = erc8499Root(phrase, passphrase);
@@ -537,4 +539,14 @@ export function checkRecoveryEntry(
     beforeCutoff: cutoff === undefined ? undefined : registered && entry.registeredAt <= BigInt(cutoff),
     warnings,
   };
+}
+
+/**
+ * `E` from a phrase the wallet already has. Default: merged ERC-8499, through the sub-root
+ * `erc-8543/registry` (same as `backupSeedFromPhraseSubRoot`). The same words restore the account, its
+ * committed key and its rotation secrets in any ERC-8543 wallet, with no second backup. Hash functions
+ * only (PBKDF2, HKDF-SHA512); nothing passes through BIP-32. Secret.
+ */
+export function backupSeedFromPhrase(phrase: string, passphrase = ''): Uint8Array {
+  return backupSeedFromPhraseSubRoot(phrase, passphrase);
 }

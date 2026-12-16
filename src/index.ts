@@ -58,6 +58,7 @@ export {
   deriveStealthMaster,
   encodeRecoveryRegister,
   backupSeedFromPhrase,
+  backupSeedFromPhraseLegacy,
   backupSeedFromPhraseSubRoot,
   checkRecoveryEntry,
   decodeEntryOf,

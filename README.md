@@ -420,13 +420,14 @@ The 24 words only carry the BIP-39 checksum over `E`, which catches a mistyped w
 
 A wallet that already has a BIP-39 phrase does not need a second backup.
 
-- `backupSeedFromPhrase(phrase, passphrase?)` returns the `E` the ERC-8543 draft text still names: the [ERC-8499](https://github.com/ethereum/ERCs/blob/master/ERCS/erc-8499.md) application secret for account `0` under the label `PQRecoveryRegistry/E/v1`, taken from the root `R`. Kept so registrations made against that draft can be restored. The phrase `abandon` x23 `art` gives `E = 0x0ae173a0...c678`.
-- `backupSeedFromPhraseSubRoot` takes the same phrase through the sub-root `erc-8543/registry` (agreed in ethereum/ERCs PR 2313, provisional until ERC-8543 names it) and gives a different `E`. Use this for new backups.
+- `backupSeedFromPhrase(phrase, passphrase?)` returns the default `E` under merged ERC-8499: the application secret for account `0` under the label `PQRecoveryRegistry/E/v1`, taken from the sub-root `erc-8543/registry` (agreed in ethereum/ERCs PR 2313, provisional until ERC-8543 names it). The phrase `abandon` x23 `art` with an empty passphrase gives `E = 0x0e96084b...a848`. `backupSeedFromPhraseSubRoot` is the same function under its earlier name.
+- `backupSeedFromPhraseLegacy` is the opt-in legacy path: the same label taken from the root `R`, as the [ERC-8543](https://github.com/ethereum/ERCs/pull/2313) draft text still writes it and as merged [ERC-8499](https://github.com/ethereum/ERCs/blob/master/ERCS/erc-8499.md) no longer allows. Only to restore registrations made against that draft. The same phrase gives `E = 0x0ae173a0...c678`.
+- Earlier versions of this package returned the root `E` from `backupSeedFromPhrase`. A caller that relied on that must switch to `backupSeedFromPhraseLegacy`.
 
 Merged ERC-8499 (ethereum/ERCs PR 2370) derives every seed and secret from a **sub-root**, never from `R` directly. See `docs/ERC-8499-SUBROOTS.md`. `tests/erc8499-subroots.test.ts` runs every merged vector, including the fingerprint `aa1ad82d` for `slip44:60`.
 
 ```ts
-const E = backupSeedFromPhrase(phrase);   // same words restore the entry and the stealth keys
+const E = backupSeedFromPhrase(phrase);   // sub-root erc-8543/registry; same words restore the entry and the stealth keys
 const b = deriveBackup(E, account);
 ```
 

@@ -27,8 +27,8 @@ As the ERC's Backwards Compatibility section states: for the same phrase, `S` an
 This package therefore:
 
 - derives every seed and application secret from a sub-root;
-- keeps `backupSeedFromPhrase` (E from `R` under `PQRecoveryRegistry/E/v1`) so registrations made against the ERC-8543 draft text at `af759c05` can still be restored;
-- adds `backupSeedFromPhraseSubRoot` (`K = sub-root(R, "erc-8543/registry")`, then the same label) for new backups, matching the agreement in ethereum/ERCs PR 2313. Provisional until ERC-8543 names the sub-root.
+- makes `backupSeedFromPhrase` (and `backupSeedFromPhraseSubRoot`, the same function) return E under the sub-root: `K = sub-root(R, "erc-8543/registry")`, then `PQRecoveryRegistry/E/v1` from `K`, matching the agreement in ethereum/ERCs PR 2313. Provisional until ERC-8543 names the sub-root;
+- keeps `backupSeedFromPhraseLegacy` (E from `R` under `PQRecoveryRegistry/E/v1`), opt-in, so registrations made against the ERC-8543 draft text at `af759c05` can still be restored.
 
 ## Vectors
 
@@ -39,4 +39,4 @@ This package therefore:
 - `erc8499SubRoot(parent, label, parentIsRoot?)`, `erc8499ChainSubRoot(phrase, passphrase?, label?)`
 - `erc8499StatelessSeed`, `erc8499StatefulSeed`, `erc8499AppSecret` (all take a sub-root)
 - `erc8499Fingerprint(subRoot)`
-- `backupSeedFromPhraseSubRoot` / `ERC8543_E_SUB_ROOT_LABEL`
+- `backupSeedFromPhrase` (= `backupSeedFromPhraseSubRoot`), `backupSeedFromPhraseLegacy` / `ERC8543_E_SUB_ROOT_LABEL`

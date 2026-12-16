@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { fromHex, toHex, utf8ToBytes } from '../src/bytes.ts';
 import {
   backupSeedFromPhrase,
+  backupSeedFromPhraseLegacy,
   deriveBackup,
   erc8499AppSecret,
   erc8499Info,
@@ -87,9 +88,14 @@ describe('ERC-8499 rejects (ERC list)', () => {
 });
 
 describe('ERC-8543: E from an existing phrase (ERC-8499)', () => {
-  it('matches the ERC-8543 test case', () => {
+  it('matches the ERC-8543 test case with the legacy (root) derivation, opt-in', () => {
     expect(ERC8543_E_LABEL).toBe(B.phrase.label);
-    expect(toHex(backupSeedFromPhrase(B.phrase.mnemonic, B.phrase.passphrase))).toBe(B.phrase.E);
+    expect(toHex(backupSeedFromPhraseLegacy(B.phrase.mnemonic, B.phrase.passphrase))).toBe(B.phrase.E);
+  });
+
+  it('the default backupSeedFromPhrase is E under the sub-root erc-8543/registry', () => {
+    expect(toHex(backupSeedFromPhrase(B.phrase.mnemonic, B.phrase.passphrase))).toBe('0x' + V.erc8543E.E);
+    expect(toHex(backupSeedFromPhrase(B.phrase.mnemonic, B.phrase.passphrase))).not.toBe('0x' + B.phrase.E.replace(/^0x/, ''));
   });
 
   it('the root itself under example.app.gas gives the pre-sub-root ERC-8499 value (legacy, kept to show the break)', () => {
