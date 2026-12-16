@@ -30,7 +30,7 @@ Required checks for every task: `npm run typecheck && npm run lint && npm test &
 
 ## T3: Run the conformance suite in CI
 
-- Status: open
+- Status: in progress (PR #29)
 - Why: `.github/workflows/ci.yml` runs typecheck, lint and test, but not `npm run conformance`, which checks this package against the 19 conformance cases (19/19 locally).
 - Do: add a `npm run conformance` step to the CI job.
 - Acceptance criteria:
