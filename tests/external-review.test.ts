@@ -289,3 +289,19 @@ describe('spec nits: a zero stealth key and the point at infinity', () => {
     expect(deriveStealthAddress(minus, ss)).toBeNull();
   });
 });
+
+describe('follow-ups from the review of PR 18', () => {
+  it('scanLog copies metadata passed as a Node Buffer', () => {
+    const { generated, announcement } = pay();
+    const expected = nativeTransferMetadata(generated.viewTag, 5n);
+    const source = Buffer.from(expected);
+    const [found] = scanLog(set, [{ ...announcement, metadata: source }]);
+
+    source.fill(0);
+    expect(found!.metadata).toEqual(expected);
+    expect(found!.announcements[0]!.metadata).toEqual(expected);
+
+    found!.metadata.fill(0);
+    expect(found!.announcements[0]!.metadata).toEqual(expected);
+  });
+});

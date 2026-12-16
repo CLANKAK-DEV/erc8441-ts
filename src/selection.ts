@@ -192,14 +192,14 @@ export function scanLog(set: ScannerSet, announcements: Iterable<AnnouncementFie
     }
 
     const caller = callerOf(announcement.caller);
-    const observed: ObservedAnnouncement = caller === undefined
-      ? { metadata: announcement.metadata.slice() }
-      : { metadata: announcement.metadata.slice(), caller };
+    // Not .slice(): on a Node Buffer that is a view of the caller's memory, not a copy.
+    const metadata = Uint8Array.from(announcement.metadata);
+    const observed: ObservedAnnouncement = caller === undefined ? { metadata } : { metadata, caller };
     const key = `${id}:${match.stealthAddress}`;
     const known = seen.get(key);
 
     if (known === undefined) {
-      const entry: LogMatch = { schemeId: id, match, metadata: observed.metadata.slice(), announcements: [observed], metadataConflict: false };
+      const entry: LogMatch = { schemeId: id, match, metadata: Uint8Array.from(metadata), announcements: [observed], metadataConflict: false };
 
       seen.set(key, entry);
       out.push(entry);
