@@ -167,6 +167,12 @@ export {
   buildPqFrameProof,
   encodePqVerifierInput,
   leanSphincsSignedMessage,
+  leanSphincs160Message,
+  keccak40,
+  encodeProofClaim,
+  proofClaimLength,
+  resolveProofClaim,
+  LEANSPHINCS40_DEFAULT_PROFILE,
   parsePqFrameProof,
   pqClaimKey,
   DEFAULT_PQ_FRAME_SCHEME,
@@ -179,7 +185,7 @@ export {
   mldsa65VerifierModel,
   signMldsa65Frame,
 } from './eip8141.ts';
-export type { LeanSphincsScheme, Mldsa44FrameProof, PqFrameOptions, PqFrameProof, PqFrameScheme } from './eip8141.ts';
+export type { LeanSphincs40Profile, LeanSphincsScheme, Mldsa44FrameProof, PqFrameOptions, PqFrameProof, PqFrameScheme } from './eip8141.ts';
 export {
   EMPTY_CODE_HASH,
   PQ_PARAM_SET_IDS,

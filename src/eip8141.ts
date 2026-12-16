@@ -1,5 +1,5 @@
 import { ml_dsa44, ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
-import { keccak_256 } from '@noble/hashes/sha3.js';
+import { Keccak, keccak_256 } from '@noble/hashes/sha3.js';
 
 import { assertLength, concatBytes } from './bytes.ts';
 import { StealthError } from './errors.ts';
@@ -291,4 +291,85 @@ export function mldsa65VerifierModel(input: Uint8Array): boolean {
   } catch {
     return false;
   }
+}
+
+/* ------------------------------------------------------------------ 40-byte leanSPHINCS profile (flag)
+ *
+ * ethereum/EIPs PRs 12930, 12931 and 12932 (soispoke, open): variable-length claims
+ * `k || m || key || msg` with 32 to 64 byte key and msg, a 40-byte extension of the signature hash
+ * (`keccak40`: the first 40 output bytes of the Keccak-256 sponge over the same preimage), and a
+ * leanSPHINCS verifier that checks the 40-byte message without padding. Off by default: the default
+ * profile stays `pad8` (32-byte msg || 8 zero bytes). Pass `{ profile: 'sighash40' }` to opt in.
+ */
+
+/** `pad8`: today's provisional rule (32-byte msg || 8 zero bytes). `sighash40`: EIPs PR 12931/12932. */
+export type LeanSphincs40Profile = 'pad8' | 'sighash40';
+export const LEANSPHINCS40_DEFAULT_PROFILE: LeanSphincs40Profile = 'pad8';
+
+/**
+ * `keccak40(preimage)`: Keccak-f[1600], rate 136, domain byte 0x01, first 40 squeezed bytes. The first
+ * 32 bytes are exactly `keccak256(preimage)`, so no extra permutation is needed.
+ */
+export function keccak40(preimage: Uint8Array): Uint8Array {
+  return new Keccak(136, 0x01, 40).update(preimage).digest();
+}
+
+/**
+ * The 40-byte message the 160-bit leanSPHINCS verifier checks.
+ * - `pad8` (default): `msg` is the 32-byte frame message, zero padded to 40 bytes.
+ * - `sighash40` (flag): `sigHash40` is the 40-byte signature hash (`keccak40` of the signing preimage),
+ *   used as is. A 32-byte digest is refused: padding it would keep every collision of the digest.
+ */
+export function leanSphincs160Message(input: { profile?: LeanSphincs40Profile; msg?: Uint8Array; sigHash40?: Uint8Array }): Uint8Array {
+  const profile = input.profile ?? LEANSPHINCS40_DEFAULT_PROFILE;
+
+  if (profile === 'pad8') {
+    if (!input.msg) throw new StealthError('invalid-length', 'pad8 profile needs the 32-byte msg');
+    return leanSphincsSignedMessage(input.msg, { scheme: 'leansphincs-160' });
+  }
+  if (profile !== 'sighash40') throw new StealthError('invalid-suite', `unknown leanSPHINCS 40-byte profile: ${String(profile)}`);
+  if (!input.sigHash40) throw new StealthError('invalid-length', 'sighash40 profile needs the 40-byte signature hash');
+  assertLength(input.sigHash40, LEANSPHINCS160_MSG_LENGTH, 'sigHash40');
+
+  return input.sigHash40.slice();
+}
+
+/** `claim = k || m || key || msg` (EIPs PR 12930): key and msg 32 to 64 bytes, key not all zero. */
+export function encodeProofClaim(key: Uint8Array, msg: Uint8Array): Uint8Array {
+  for (const [name, v] of [['key', key], ['msg', msg]] as const) {
+    if (v.length < 32 || v.length > 64) throw new StealthError('invalid-length', `claim ${name} must be 32 to 64 bytes`);
+  }
+  if (key.every((b) => b === 0)) throw new StealthError('invalid-key', 'claim key cannot be all zero bytes');
+
+  return concatBytes(Uint8Array.of(key.length, msg.length), key, msg);
+}
+
+/** `claim_length(data)` of EIPs PR 12930. Throws where the EIP's asserts fail. */
+export function proofClaimLength(data: Uint8Array): number {
+  if (data.length < 2) throw new StealthError('invalid-length', 'claim shorter than its two length bytes');
+  const k = data[0]!;
+  const m = data[1]!;
+
+  if (k < 32 || k > 64 || m < 32 || m > 64) throw new StealthError('invalid-length', 'claim lengths must be 32 to 64');
+  if (data.length < 2 + k + m) throw new StealthError('invalid-length', 'claim truncated');
+  if (data.subarray(2, 2 + k).every((b) => b === 0)) throw new StealthError('invalid-key', 'claim key cannot be all zero bytes');
+
+  return 2 + k + m;
+}
+
+/**
+ * `resolve_claim(data, sig_hash_40)` of EIPs PR 12931: a msg of exactly 32 or 40 zero bytes stands for the
+ * signature hash of that length; every other msg (also all-zero of other lengths) is literal.
+ */
+export function resolveProofClaim(data: Uint8Array, sigHash40: Uint8Array): Uint8Array {
+  assertLength(sigHash40, 40, 'sigHash40');
+  const end = proofClaimLength(data);
+  const start = 2 + data[0]!;
+  const m = data[1]!;
+
+  if ((m === 32 || m === 40) && data.subarray(start, end).every((b) => b === 0)) {
+    return concatBytes(data.slice(0, start), sigHash40.slice(0, m));
+  }
+
+  return data.slice(0, end);
 }
