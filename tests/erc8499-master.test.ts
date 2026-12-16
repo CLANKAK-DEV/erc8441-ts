@@ -1,60 +1,84 @@
 import { expand } from '@noble/hashes/hkdf.js';
-import { sha256, sha512 } from '@noble/hashes/sha2.js';
-import { bytesToHex, concatBytes, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
+import { sha512 } from '@noble/hashes/sha2.js';
+import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import { slh_dsa_sha2_128s, slh_dsa_sha2_192s, slh_dsa_shake_128f, slh_dsa_shake_256s } from '@noble/post-quantum/slh-dsa.js';
 import { describe, expect, it } from 'vitest';
 
-import { erc8499AppSecret, erc8499Info, erc8499RandomRoot, erc8499Root } from '../src/index.ts';
+import {
+  erc8499AppSecret,
+  erc8499Fingerprint,
+  erc8499Info,
+  erc8499RandomRoot,
+  erc8499Root,
+  erc8499StatelessSeed,
+  erc8499SubRoot,
+} from '../src/index.ts';
 
-// Cross-test against the ERC-8499 Test Cases at ethereum/ERCs master e4f5340e (27 Nov 2026, "Key type names
-// and the signature limit", which renamed the example key types and changed eleven seed values).
-const STATELESS = utf8ToBytes('example.org/stateless/v1');
-const ONE_TIME = utf8ToBytes('example.org/one-time/v1');
-const context = Uint8Array.from({ length: 32 }, (_, i) => i);
-const instance = new Uint8Array(32).fill(0xa5);
-const be32 = (n: number) => Uint8Array.of(n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255);
-const seed = (R: Uint8Array, purpose: number, account: number, L: number, name: Uint8Array, tail = new Uint8Array()) =>
-  bytesToHex(expand(sha512, R, erc8499Info(purpose, account, L, name, tail), L));
+// Cross-test against the ERC-8499 Test Cases as merged with sub-roots (ethereum/ERCs PR 2370,
+// head 2f158bcd / merge 5653da1b). Every seed and secret is under the sub-root slip44:60.
 const MAX = 2 ** 32 - 1;
 const abandon = Array(23).fill('abandon').join(' ') + ' art';
 
 const cases = [
-  { R: erc8499Root(abandon, ''), sl0: 'd724df7121d82fbc67c21468830ca1863081352c1391e18b7e1ffa888a95f246', sl1: '702abeccf825b2a720f7164ba6a907047ae27f95fe397e859ce04c80abd7c63b', sf0: 'edf35f12717e0c612004aa0bebf257422a75591dc5d75394ff44f2bff3982fe2', app0: '4a50286a3a17be26017002484f0e99f10b6a19bc6202fbc3f079760fd9b1c000' },
-  { R: erc8499Root(abandon, 'TREZOR'), sl0: '9291d8cc2bf5b773de7a0e457238b9ccb52787e77c4b2574edd98cdff151f4ed', sl1: 'b9dd04f479458611e3bbf614dd578dde7a25704a493ff9d17bfe13319fa2f01b', sf0: 'd75fda6a87e808f67d32356ff43ed45f4e292b46723e08df840765010cbd4b24', app0: '63cf757802534428b39551535e5560831be70a5996f1eab6240d399a0798c151' },
-  { R: erc8499Root('legal winner thank year wave sausage worth useful legal winner thank yellow', 'TREZOR'), sl0: '90852588b7c847b8ee95d8d9a09f2ee854c1e6ebb47a7ff57f7d47bbc377c7cd', sl1: '639eb64ad4b058fa9ff9c07672b7a981e3ccc778433bb1c322fd1f7cf8575eb3', sf0: '99284dd8df289a4dea3aea6ebfc1b038c7c8204a2cbd764c54d2a6afbb99514b', app0: '27ed4acb2aed9f052692619b763f96da377a3f96f2b242d8d636d19e1d06a3be' },
+  {
+    R: erc8499Root(abandon, ''),
+    K: '99961f5f5b52040fab6346b0411fb55c222625c16216dc0af03972f65f8aa31ce058d927ede2ce15a4551a95fcc43bd8faa33d9e081aaa9c0ae26ce05381b3da',
+    fp: 'aa1ad82d',
+    sl0: 'c20922e8913e3aa901dc7a1519ca4be49160aa36f61f0b7e9c3c68a16df60163',
+    sl1: '40656543f67a469ae218bcd1a6e4c7f01277e504a59ef60f6bb59529c4688a82',
+    app0: 'fc40b85c85a3e541dd015ef4fc581e9b967269207b112318ad943d87a1ac2740',
+  },
+  {
+    R: erc8499Root(abandon, 'TREZOR'),
+    K: '8d4f67a0c60ce63cf5a3e2d9a400015c59b0bf54af58e805f272bd37999246946f15e6edec5c773221ac8a24a9a3c65b8d13b6c2fb342da78134dc693f699b56',
+    fp: '487ce5e2',
+    sl0: '4db14aaad09c51d6f7071097048d659310241bda734335b1bac91444837a4e19',
+    sl1: '058d546181dc02c824bad485b7bf5b0e98086180b0017ab45c90e8eec8a5490b',
+    app0: '56db51a3fd756ac9b5e22af2e3283312d6a1782dad8d5803d4712f84295b0154',
+  },
+  {
+    R: erc8499Root('legal winner thank year wave sausage worth useful legal winner thank yellow', 'TREZOR'),
+    K: '2f269fc00abd8560ca866958c30f3a4c3cb08cbc7b65b64b0fedcecfc0fef48c41ec27e4998f52fca730ae07d0921159a22b791c613c373d96c6c05f3c2c91c9',
+    fp: 'dd7cf8c6',
+    sl0: '45069f570334098e7162983aaa3956e16e42d07eb5537d8796937fe381e3f01c',
+    sl1: '16617b12925265edc6fd9ea4e028db773fc8f20d3de32ca580a23ed074d040d9',
+    app0: '7abea034b3bb7bcfe25167cf83dfa2c4e42ca6bf25875baed7ccba1cb48041f2',
+  },
 ];
 
-describe('ERC-8499 Test Cases at ERCs master e4f5340e (renamed example key types)', () => {
-  it('stateless and stateful seeds and app secrets for the three phrases', () => {
+describe('ERC-8499 Test Cases at ERCs PR 2370 merge (sub-roots)', () => {
+  it('sub-root, fingerprint, stateless seeds and app secrets for the three phrases', () => {
     for (const c of cases) {
-      expect(seed(c.R, 1, 0, 32, STATELESS)).toBe(c.sl0);
-      expect(seed(c.R, 1, 1, 32, STATELESS)).toBe(c.sl1);
-      expect(seed(c.R, 2, 0, 32, ONE_TIME, concatBytes(context, instance))).toBe(c.sf0);
-      expect(bytesToHex(erc8499AppSecret(c.R, 'example.app.gas'))).toBe(c.app0);
+      const K = erc8499SubRoot(c.R, 'slip44:60');
+      expect(bytesToHex(K)).toBe(c.K);
+      expect(erc8499Fingerprint(K)).toBe(c.fp);
+      expect(bytesToHex(erc8499StatelessSeed(K, 'example.org/stateless/v1', 32, 0))).toBe(c.sl0);
+      expect(bytesToHex(erc8499StatelessSeed(K, 'example.org/stateless/v1', 32, 1))).toBe(c.sl1);
+      expect(bytesToHex(erc8499AppSecret(K, 'example.app.gas'))).toBe(c.app0);
     }
   });
 
   it('random root at max account', () => {
     const R = erc8499RandomRoot(hexToBytes('202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f'));
     expect(bytesToHex(R)).toBe('719bbea6f6e3bec595afff3dccc8558972a4aa4893a654ce6b793616eab6f3d5c18887c81e3a4009c5488c1070b86a65e6bb32279473b8d8a21548e8d02fc07a');
-    expect(seed(R, 1, MAX, 32, STATELESS)).toBe('378b8c43ad96699148d8ea3c076901654ac7152fde1652f66b7649f8300d6c76');
-    expect(seed(R, 2, MAX, 32, ONE_TIME, concatBytes(context, instance))).toBe('5a1d886007b055ec29075ff19bc752d36c49d89243fb4d9d4cd5f5561389133c');
-    expect(bytesToHex(erc8499AppSecret(R, 'example.app.gas', MAX))).toBe('dadb75da4b8194cfac6575b65705b93e5343172e4c2ed271e2e3627ffadfa950');
-    expect(bytesToHex(be32(MAX))).toBe('ffffffff');
+    const K = erc8499SubRoot(R, 'slip44:60');
+    expect(bytesToHex(K)).toBe('1d3cca3dc125d50f6fa929a8383497d36ae741e41c5751249914b34a186a3af478f7262f22079c6e13a7f51b488c2ded086d62dcbaa9fc1febe86563b0a64894');
+    expect(bytesToHex(erc8499StatelessSeed(K, 'example.org/stateless/v1', 32, MAX))).toBe('7aab6048e4435735acf7fa96b6fc883ddd839b0d5300d80b8d57f4e61d66d692');
+    expect(bytesToHex(erc8499AppSecret(K, 'example.app.gas', MAX))).toBe('705800123d6d38566da63453123afc90a214e8a477cf6b6ff7538bd39587987c');
   });
 
-  it('four SLH-DSA key types from phrase to public key, and the fingerprint 35d10f26', () => {
-    const R = cases[0]!.R;
+  it('four SLH-DSA key types under slip44:60, and the fingerprint aa1ad82d (not the earlier SHA-256 of the 128s pk)', () => {
+    const K = erc8499SubRoot(cases[0]!.R, 'slip44:60');
     const types = [
-      ['SLH-DSA-SHA2-128s', 48, slh_dsa_sha2_128s, '9feb56347e8b95e5c18e1879d3ecf3bd8aa1a5ce8e63e5240b7521b3648b8298'],
-      ['SLH-DSA-SHA2-192s', 72, slh_dsa_sha2_192s, 'b2ee3215b5859539d83576885c3ec29135f387814858557560f7ac4140534ed355a93fffba557aeb7a425407ff4bdd96'],
-      ['SLH-DSA-SHAKE-256s', 96, slh_dsa_shake_256s, 'be4e3fe70e626bafe1538ed6c50cdffe7918192469ce47798357d6ca901f3d787a7fd9278d47cc69476b93a1b22fe671b4c1c102e5dddaf05870138189dc068e'],
-      ['SLH-DSA-SHAKE-128f', 48, slh_dsa_shake_128f, 'b5deb0a4a71c25b9dbaf6f870b09470e6a193927b7519f45abde3cc062c9751b'],
+      ['SLH-DSA-SHA2-128s', 48, slh_dsa_sha2_128s, '4c89425b5d1703b7dd6a4a33907769279a5aa28eb7cf4457bf5d2e7ede6bf0c7'],
+      ['SLH-DSA-SHA2-192s', 72, slh_dsa_sha2_192s, '893945acfc52bb0093f3332dd6389a2271b9f1ff28e12cac2a1d4255e24f0dcaeb1976ae0bbf20cdd44296aa0c97b20c'],
+      ['SLH-DSA-SHAKE-256s', 96, slh_dsa_shake_256s, '23a28171c4b254ee917a109cc56f6d4dc78c312cd21350238c5f8ffa34f92126fe7cec2c97029c5878b36621b57c6c42a076281c0656c118d9f7b6124bfb29b1'],
+      ['SLH-DSA-SHAKE-128f', 48, slh_dsa_shake_128f, '85c956d5f315251ff74d2c0dcfe0df73fb0ad62a5253a510d0fa6a5176857d7a'],
     ] as const;
     for (const [name, L, alg, pk] of types) {
-      const s = expand(sha512, R, erc8499Info(1, 0, L, utf8ToBytes(name)), L);
+      const s = expand(sha512, K, erc8499Info(1, 0, L, utf8ToBytes(name)), L);
       expect(bytesToHex(alg.keygen(s).publicKey), name).toBe(pk);
     }
-    expect(bytesToHex(sha256(hexToBytes(types[0][3])).slice(0, 4))).toBe('35d10f26');
+    expect(erc8499Fingerprint(K)).toBe('aa1ad82d');
   });
 });

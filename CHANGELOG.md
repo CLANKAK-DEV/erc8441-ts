@@ -7,6 +7,16 @@ Added (40-byte leanSPHINCS profile, behind a flag, 16 December 2026)
 - Off by default: `LEANSPHINCS40_DEFAULT_PROFILE = 'pad8'` keeps today's 32-byte msg plus 8 zero bytes. `{ profile: 'sighash40' }` is the opt-in and refuses a 32-byte digest. Nothing existing changes.
 - Tests: `tests/leansphincs-40-profile.test.ts` (10 tests).
 
+Changed (ERC-8499 sub-roots, ethereum/ERCs PR 2370 merged, breaking)
+- Every ERC-8499 seed and application secret is derived from a **sub-root**, never from the root `R` directly. For the same phrase `S` and `R` are unchanged and every seed, secret and fingerprint differs. Declared in `docs/ERC-8499-SUBROOTS.md` and in the ERC's Backwards Compatibility section.
+- The fingerprint of a sub-root is `HKDF-Expand(K, 0x05 || be16(4), 4)` (8 hex digits). It is no longer the first 4 bytes of SHA-256 of the `SLH-DSA-SHA2-128s` public key.
+- `backupSeedFromPhrase` now returns the `E` under the sub-root `erc-8543/registry` (PR 2313 agreement, provisional) and is the same function as `backupSeedFromPhraseSubRoot`. Breaking for callers that expected the root `E` (`0x0ae173a0...c678` for `abandon` x23 `art`): the same phrase now gives `0x0e96084b...a848`.
+- `backupSeedFromPhraseLegacy` returns the pre-sub-root `E` (from `R`), opt-in, so ERC-8543 registrations made against the draft text at `af759c05` can be restored.
+
+Added
+- `erc8499SubRoot`, `erc8499SubRootInfo`, `erc8499ChainSubRoot`, `erc8499StatelessSeed`, `erc8499StatefulSeed`, `erc8499Fingerprint`, `isErc8499ChainLabel`, `ERC8499_PURPOSE_SUB_ROOT`, `ERC8499_PURPOSE_FINGERPRINT`, `ERC8499_EVM_CHAIN_LABEL`, `backupSeedFromPhraseSubRoot`, `backupSeedFromPhraseLegacy`, `ERC8543_E_SUB_ROOT_LABEL`.
+- `docs/ERC-8499-SUBROOTS.md`, `scripts/erc8499-vectors.py`, `tests/vectors/erc8499-merged.json`, `tests/erc8499-subroots.test.ts`. `tests/vectors/erc8499.json` is kept as the legacy (pre-sub-root) set.
+
 Changed (160-bit defaults, 15 December 2026, breaking for EIP-8141 frame callers)
 - EIP-8141 frame helpers default to 160-bit parameter sets (Magicians 30775). New schemes `leansphincs-160` (ethereum/lean-sphincs b8baf1b: 40-byte pk, 6772-byte signature, 40-byte message, context `leanSPHINCS:160-v1`) and `ml-dsa-65` (1952-byte pk, 3309-byte signature). Both have `verifier: null` until an EIP assigns an address.
 - `pqClaimKey`, `buildPqFrameProof`, `parsePqFrameProof` and `encodePqVerifierInput` throw `invalid-suite` for `ml-dsa-44` and the 144-bit `leansphincs` set unless called with `{ allowBelow160: true }`. The ML-DSA-44 named helpers (`buildMldsa44FrameProof`, `signMldsa44Frame`, `mldsa44VerifierModel`, ...) are unchanged: naming the set is the opt-in.
@@ -36,6 +46,7 @@ Fixed (external review by SergeevDmitry, 14 December 2026, against 14c84f0)
 - Not changed: the 2.7 table row for `stealth_pk` at infinity and the 2.4 wording are ERC text, to be raised on Ethereum Magicians; negative cases for the MUSTs of Section 2.8 would be new conformance cases that other implementations have to run, so they are proposed, not added.
 
 Added
+- EXPERIMENTAL ERC-8499 sub-roots as proposed in ethereum/ERCs PR 2370 (draft, danroc): `erc8499SubRoot(parent, label)` (purpose `0x04`, `K = HKDF-Expand(parent, 0x04 || be16(64) || len8(label) || label, 64)`), `erc8499SubRootInfo`, `erc8499StatelessSeed`, `isErc8499ChainLabel`, `ERC8499_EVM_CHAIN_LABEL = 'slip44:60'`. Vectors copied from the PR at a6e9dd99 (`tests/vectors/erc8499-subroots.json`): sub-roots, stateless seeds, app secrets, `slip44:0`, a nested sub-root, the four SLH-DSA public keys, fingerprint `bfa2d783` and the label reject list. Additive only: the ERC-8499 master vectors and `backupSeedFromPhrase` (ERC-8543 `E`) are unchanged until PR 2370 merges and ERC-8543 picks the sub-root for `E`.
 - EXPERIMENTAL `src/eip8141.ts`: ML-DSA-44 proof frames for the draft EIP "ML-DSA-44 Protocol Verifier" (ethereum/EIPs PR 12902, requires EIP-8141). `buildMldsa44FrameProof(pk, sig)` returns claim key `keccak256(pk)` and proof `pk || sig` (3732 bytes); `encodeMldsa44VerifierInput`, `parseMldsa44FrameProof`, `signMldsa44Frame` (pure ML-DSA-44, empty context) and `mldsa44VerifierModel`, an off-chain model of `mldsa44_verifier`. Draft EIP, provisional address `0x81a4`, gas TBD, nothing on any network. ERC-8441 spends stay secp256k1: this does not make the spend path post-quantum. Tests check lengths, the key binding, wrong-length proofs, the empty-context rule and all 15 NIST ACVP ML-DSA-44 sigVer cases (`tests/vectors/ml-dsa-44-sigver-acvp.json`).
 - `docs/view-tag-hash-length.md` and `tests/hash-length.test.ts`: view tag and offset inputs are 54 and 52 bytes (one SHA-256 block, limit 55); the 2430-byte combiner input is 18 permutations at rate 136 vs 24 under SHA3-384. Prefer SHAKE256 if a later scheme moves to 48-byte outputs.
 
