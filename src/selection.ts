@@ -1,4 +1,4 @@
-import { bytesEqual, type Hex } from './bytes.ts';
+import { toHex, type Hex } from './bytes.ts';
 import { POINT_LENGTH } from './constants.ts';
 import { checksumAddress, parseCompressedPoint } from './curve.ts';
 import { StealthError } from './errors.ts';
@@ -173,7 +173,8 @@ function callerOf(caller: string | Uint8Array | undefined): Hex | undefined {
  * `announcer` option): a scan cannot tell whose contract emitted the log.
  */
 export function scanLog(set: ScannerSet, announcements: Iterable<AnnouncementFields>): LogMatch[] {
-  const seen = new Map<string, LogMatch>();
+  // Per address: the entry, its first metadata as hex, and the (metadata, caller) pairs already listed.
+  const seen = new Map<string, { entry: LogMatch; first: string; pairs: Set<string> }>();
   const out: LogMatch[] = [];
 
   for (const announcement of announcements) {
@@ -196,16 +197,19 @@ export function scanLog(set: ScannerSet, announcements: Iterable<AnnouncementFie
     const metadata = Uint8Array.from(announcement.metadata);
     const observed: ObservedAnnouncement = caller === undefined ? { metadata } : { metadata, caller };
     const key = `${id}:${match.stealthAddress}`;
+    const metadataHex = toHex(metadata);
+    const pair = `${metadataHex}:${caller ?? ''}`;
     const known = seen.get(key);
 
     if (known === undefined) {
       const entry: LogMatch = { schemeId: id, match, metadata: Uint8Array.from(metadata), announcements: [observed], metadataConflict: false };
 
-      seen.set(key, entry);
+      seen.set(key, { entry, first: metadataHex, pairs: new Set([pair]) });
       out.push(entry);
-    } else if (!known.announcements.some((other) => bytesEqual(other.metadata, observed.metadata) && other.caller === observed.caller)) {
-      known.announcements.push(observed);
-      known.metadataConflict = known.announcements.some((other) => !bytesEqual(other.metadata, known.metadata));
+    } else if (!known.pairs.has(pair)) {
+      known.pairs.add(pair);
+      known.entry.announcements.push(observed);
+      known.entry.metadataConflict ||= metadataHex !== known.first;
     }
   }
 
