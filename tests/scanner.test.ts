@@ -135,6 +135,21 @@ describe('malformed announcements are skips, not errors (V3-15, V3-18)', () => {
 });
 
 describe('scanner construction and ERC-5564 methods', () => {
+  it('bindScanner refuses a tracking key whose ML-KEM seed alone belongs to other keys', () => {
+    const meta = decodeMetaAddress(keys.metaAddress);
+
+    for (const at of [32, 64]) {
+      const tracking = keys.trackingKey.slice();
+
+      tracking[at]! ^= 1; // d or z: viewing_ec still matches the meta-address
+      const bind = () => bindScanner(tracking, meta);
+
+      // z is only the implicit rejection secret: it is not part of ek, so it cannot be detected here.
+      if (at === 32) expect(bind).toThrow(expect.objectContaining({ code: 'key-mismatch' }));
+      else expect(bind).not.toThrow();
+    }
+  });
+
   it('bindScanner rejects a tracking key that is not this meta-address (corrupted z still matches: z is not in ek)', () => {
     const other = generateKeys(b(rows['V3-02a'].given.spending_seed + rows['V3-02a'].given.delegated));
 
