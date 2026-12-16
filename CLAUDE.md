@@ -18,7 +18,7 @@ npm run conformance     # conformance suite against this package
 npm run build           # tsc -> dist/
 ```
 
-CI (`.github/workflows/ci.yml`) runs typecheck, lint and test on every pull request and on pushes to `main`.
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, test and the conformance suite on every pull request and on pushes to `main`.
 
 ## Hard rules for AI contributors (Claude Code, Codex, review bots, hired devs)
 
