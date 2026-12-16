@@ -352,4 +352,33 @@ describe('follow-ups from the review of PR 18', () => {
     expect(found).toEqual(old);
     expect(found.map((entry) => entry.metadataConflict).sort()).toEqual([false, false, true]);
   }, 60_000);
+
+  it('encodeAnnounceFor refuses a schemeId the address was not generated under', () => {
+    const code = (fn: () => unknown) => {
+      try {
+        fn();
+      } catch (error) {
+        return error instanceof StealthError ? error.code : error;
+      }
+
+      return 'no error';
+    };
+    const none = new Uint8Array(0);
+    const { generated } = pay();
+    const { schemeId, ...bare } = generated;
+    const classical = { ...bare, ephemeralPubKey: bare.ephemeralPubKey.slice(0, 33) };
+
+    expect(schemeId).toBe(3);
+    expect(code(() => encodeAnnounceFor(generated, none, 1))).toBe('invalid-suite');
+    expect(code(() => encodeAnnounceFor(generated, none, 4))).toBe('invalid-suite');
+    expect(code(() => encodeAnnounceFor({ ...classical, schemeId: 1 }, none, 3))).toBe('invalid-suite');
+
+    // Without a schemeId on the object, the length decides.
+    expect(code(() => encodeAnnounceFor(bare, none, 1))).toBe('invalid-length');
+    expect(code(() => encodeAnnounceFor(classical, none, 3))).toBe('invalid-length');
+
+    expect(encodeAnnounceFor(generated)).toBe(encodeAnnounceFor(bare));
+    expect(encodeAnnounceFor(generated, none, 3)).toBe(encodeAnnounceFor(generated));
+    expect(encodeAnnounceFor({ ...classical, schemeId: 1 }, none, 1)).toBe(encodeAnnounceFor(classical, none, 1));
+  });
 });
