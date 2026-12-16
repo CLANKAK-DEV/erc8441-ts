@@ -1,5 +1,5 @@
 {
-  "description": "ERC-8499 test vectors (ethereum/ERCs ERCS/erc-8499.md, CC0): root R and application secrets with label example.app.gas, plus the inputs every implementation rejects.",
+  "description": "LEGACY: ERC-8499 vectors from before sub-roots (application secrets from R directly). Kept only to show the break and for the info layout check. Current vectors: erc8499-merged.json.",
   "source": "https://github.com/ethereum/ERCs/blob/master/ERCS/erc-8499.md",
   "cases": [
     {
