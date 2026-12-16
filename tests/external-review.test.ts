@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { bigIntToBytes, bytesEqual, concatBytes, toHex } from '../src/bytes.ts';
 import { ANNOUNCER } from '../src/constants.ts';
-import { CURVE_ORDER, isValidScalar, publicKeyOf, randomScalar } from '../src/curve.ts';
+import { checksumAddress, CURVE_ORDER, isValidScalar, publicKeyOf, randomScalar } from '../src/curve.ts';
 import {
   ANNOUNCEMENT_TOPIC,
   computeStealthKey,
@@ -316,7 +316,7 @@ describe('follow-ups from the review of PR 18', () => {
 
       return ((t ^ (t >>> 14)) >>> 0) % n;
     };
-    const callers = [undefined, ...Array.from({ length: 12 }, (_, i) => toHex(new Uint8Array(20).fill(i)))];
+    const callers = [undefined, ...Array.from({ length: 12 }, (_, i) => checksumAddress(new Uint8Array(20).fill(i)))];
     // One address with a single metadata (never a conflict), one with many, one that is only replayed.
     const payments = [{ metadata: 1, callers: callers.length }, { metadata: 40, callers: callers.length }, { metadata: 1, callers: 1 }]
       .map((pool) => ({ ...pay(), pool }));
