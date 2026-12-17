@@ -65,7 +65,7 @@ Required checks for every task: `npm run typecheck && npm run lint && npm test &
 
 ## T6: Prepare the 0.3.0 release (docs only, no version bump, no publish)
 
-- Status: open
+- Status: in progress (PR #33)
 - Why: PR #18 changed one behaviour (`selectSuite` now throws `invalid-meta-address` for a broken hybrid entry instead of returning null), so the next release is 0.3.0, not 0.2.1. The notes should be ready before the release decision. T4 owns the CHANGELOG body; do not edit `CHANGELOG.md` here.
 - Do: add `docs/RELEASE-0.3.0.md` with (a) an "Upgrading from 0.2.0" section: the `selectSuite` change with a before and after code example, plus every new export since 0.2.0 taken from `CHANGELOG.md` "Unreleased" and `git diff v0.2.0..HEAD -- src/index.ts` (if there is no v0.2.0 tag use the commit that set version 0.2.0); (b) a release checklist with the exact commands: `npm run typecheck && npm run lint && npm test && npm run conformance`, `npm pack --dry-run` (paste the file list and size), `git diff --stat` of `package.json` version bump to be done by the owner, tag and `npm publish` listed as OWNER ONLY steps (never run them). Add one line to the README pointing at the upgrade section.
 - Acceptance criteria:
