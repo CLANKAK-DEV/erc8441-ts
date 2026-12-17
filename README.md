@@ -278,7 +278,7 @@ npm test
 
 Also available: `npm run typecheck`, `npm run lint`, and `npm run build`.
 
-No network and no secrets. The suite is 404 tests across 36 files. Each file maps to the vectors it runs:
+No network and no secrets. The suite is 407 tests across 36 files. Each file maps to the vectors it runs:
 
 | Test file | Vectors |
 | --- | --- |
@@ -299,7 +299,7 @@ No network and no secrets. The suite is 404 tests across 36 files. Each file map
 | `tests/differential.scheme3.test.ts` | none fixed. 2000 seeded cases (seed 20261216) through the conformance adapter interface against the spec oracle in `tests/oracle/`: keys, stealth address, view tag, one-time key and scan verdicts for the payment, a changed copy and a stranger. `DIFFERENTIAL_ADAPTER` adds any conformance adapter as a second reference |
 | `tests/coverage.test.ts` | `section-1.json` and `section-2.json`: fails if any official vector row is not exercised by name (29 of 29) |
 | `tests/poisoning.test.ts` | `poisoning.json`: 8 EIP-7702 code cases (P-01 to P-08: plain EOA, both listed delegates, an unlisted delegate, contract code, short, long and wrong-version designators), plus an EIP-1193 `eth_getCode` mock |
-| `tests/external-review.test.ts` | none in `tests/vectors/`. One describe per point of the 14 December 2026 external review by SergeevDmitry: announce calldata checks, metadata and caller per address, broken hybrid entries, `esk` by rejection sampling, `schemeId` from JSON, the MUSTs of Section 2.8, confirmed depth, and a zero stealth key |
+| `tests/external-review.test.ts` | none in `tests/vectors/`. One describe per point of the 14 December 2026 external review by SergeevDmitry: announce calldata checks, metadata and caller per address, broken hybrid entries, `esk` by rejection sampling, `schemeId` from JSON, the MUSTs of Section 2.8, confirmed depth, and a zero stealth key. Also the follow-ups: metadata passed as a Node Buffer, 2,000 random repeats in `scanLog`, and `encodeAnnounceFor` with another `schemeId` |
 | `tests/privacy.test.ts` | none in `tests/vectors/`. Scheme 3 default, scheme 1 fallback with the `classical-only discovery privacy` note, and no PQ spending claim |
 | `tests/backup-check.test.ts` | none in `tests/vectors/`. The backup check record: swapped meta-address, commitment, account or index, unknown version or `schemeId`, and the text form round trip |
 | `tests/conformance.test.ts` | none in `tests/vectors/`. All 19 `conformance/` cases against this package (`conformance/generated.json`), plus deliberately broken adapters the suite must catch |
@@ -490,7 +490,7 @@ This report is for the standalone package in this repository. It is an independe
 | Differential fuzz (`tests/differential.test.ts`) | 1000 runs at seed 20261206, 0 disagreements |
 | EIP-7702 poisoning vectors (`tests/vectors/poisoning.json`) | 8 of 8 |
 | LeanSPHINCS spend estimates (`tests/estimates.test.ts`) | pins qu0b's 4,660 B ~ 322k and 7,740 B ~ 520k floors, the EIP-7976 check, and the recomputed totals |
-| Full unit suite | 404 tests pass, 0 failures |
+| Full unit suite | 407 tests pass, 0 failures |
 
 How to reproduce:
 
