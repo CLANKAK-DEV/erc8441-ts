@@ -127,3 +127,21 @@ export function oracleScan(keys: OracleKeys, log: { topics: string[]; data: stri
     return null;
   }
 }
+
+/** Section 2.1 from a 128-byte keygen seed that is already known to be valid. */
+export function oracleKeysFromSeed(seed: Uint8Array): OracleKeys {
+  const [s, v] = [seed.slice(0, 32), seed.slice(32, 64)];
+  const { publicKey: ek, secretKey: dk } = ml_kem768.keygen(seed.slice(64));
+
+  return { meta: concatBytes(G.multiply(big(s)).toBytes(true), G.multiply(big(v)).toBytes(true), ek), spendingSk: s, viewingSk: v, dk };
+}
+
+/** Section 2.6: `(spending_sk + H(ss)) mod n` for a well-formed `epk || ct`. Does not check the address. */
+export function oracleStealthKey(keys: OracleKeys, epkCt: Uint8Array): Uint8Array {
+  const epk = epkCt.slice(0, 33);
+  const ct = epkCt.slice(33);
+  const ssEc = secp256k1.Point.fromBytes(epk).multiply(big(keys.viewingSk)).toBytes(true).slice(1);
+  const ss = combine(ssEc, ml_kem768.decapsulate(ct, keys.dk), epk, ct, keys.meta.slice(33, 66), keys.meta.slice(66));
+
+  return be((big(keys.spendingSk) + offset(ss)!) % N, 32);
+}
