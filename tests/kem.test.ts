@@ -29,6 +29,21 @@ describe('ML-KEM-768 wrapper against NIST ACVP (FIPS 203) cases', () => {
     expect(() => kemEncapsulate(b(bad.ek))).toThrow(/encapsulation key check/);
   });
 
+  // FIPS 203 section 7.2: each 12-bit coefficient must be below q. The ACVP cases do not sit on the boundary.
+  it.each([
+    ['first', (v: number) => [v & 0xff, v >> 8, 0]],
+    ['second', (v: number) => [0, (v & 0x0f) << 4, v >> 4]],
+  ] as const)('accepts q - 1 and refuses q as the %s coefficient of a byte triple', (_, encode) => {
+    for (const at of [0, 384, 1149]) {
+      const ek = new Uint8Array(1184);
+
+      ek.set(encode(3328), at);
+      expect(isValidEncapsulationKey(ek)).toBe(true);
+      ek.set(encode(3329), at);
+      expect(isValidEncapsulationKey(ek)).toBe(false);
+    }
+  });
+
   it('rejects keys and ciphertexts of the wrong length', () => {
     expect(isValidEncapsulationKey(new Uint8Array(1183))).toBe(false);
     expect(() => kemDecapsulate(new Uint8Array(1087), new Uint8Array(2400))).toThrow(/1088 bytes/);
