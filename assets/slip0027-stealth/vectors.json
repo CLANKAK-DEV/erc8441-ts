@@ -1,0 +1,407 @@
+{
+  "status": "provisional until the SLIP-0027 first label and the secp256k1 row settle",
+  "experimental": true,
+  "spec": {
+    "slip0027": "https://github.com/satoshilabs/slips/blob/master/slip-0027.md (059d2025)",
+    "slip0021": "https://github.com/satoshilabs/slips/blob/master/slip-0021.md",
+    "pathShape": "m / <first label> / 60 / account / erc-8441 / index / role / scheme / input",
+    "firstLabel": "SLIP-9999",
+    "note": "Labels are provisional. ERC-8441 key generation (section 2.1) is unchanged."
+  },
+  "upstreamChecks": {
+    "slip0021Example": "4 of 4 keys match",
+    "slip0027Vectors": "148 of 148 vectors match (input values; ML-KEM-768 public key hashes via openssl)"
+  },
+  "cases": [
+    {
+      "description": "abandon x11 about, account 0, index 0",
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "",
+      "account": 0,
+      "index": 0,
+      "seed": "5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4",
+      "paths": {
+        "viewIndexNode": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "view"
+        ],
+        "spendingScalar": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "spend",
+          "secp256k1",
+          "sk"
+        ],
+        "viewingScalar": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "view",
+          "secp256k1",
+          "sk"
+        ],
+        "kemD": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "view",
+          "ML-KEM-768",
+          "d"
+        ],
+        "kemZ": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "view",
+          "ML-KEM-768",
+          "z"
+        ]
+      },
+      "viewIndexNode": "ffde4e7466cb5f03060fd62e1b06ee7a1f6b6f0cae176fba6b4aa24406d5d5010e7a91f1740d86d0373be5a965e36d8be4f746572cd75f6b13a37a084b2dc114",
+      "spendingScalar": "558d3803d7b5f8fc4792f434853b4208a9ef083a5d98d6118ada63e7d2a42837",
+      "viewingScalar": "7082843525dfd7166af7c49bd710b82a5bd7013d022fe267b35973ac5bb59d39",
+      "kemD": "a2c1d92cf253f0d271a4fbd0f35e814341b1a33af1cee20f6d3a6252e6dc8a03",
+      "kemZ": "9e7545c1ef50855e15efac36ee2a477783fa25b36f5ac06d0d2d7e0e300ea2c0",
+      "seed8441": "558d3803d7b5f8fc4792f434853b4208a9ef083a5d98d6118ada63e7d2a428377082843525dfd7166af7c49bd710b82a5bd7013d022fe267b35973ac5bb59d39a2c1d92cf253f0d271a4fbd0f35e814341b1a33af1cee20f6d3a6252e6dc8a039e7545c1ef50855e15efac36ee2a477783fa25b36f5ac06d0d2d7e0e300ea2c0",
+      "spendingPublicKey": "02376885ed1ae2776a2d431b3dbc8ba6367123ff38a150116e3480468cef824a8c",
+      "viewingPublicKey": "03ee1605847a66f2fcb0c34565fcd4f09658d87d9e4fec2fab8b2c0a97b6aeebc0",
+      "encapsulationKeySha256": "0bbea0a0378993abe5878a6b0d8a2c2ea5b5f23c5ea89f63111c9956d60b011a",
+      "metaAddressLength": 1250,
+      "metaAddressKeccak256": "4f31129ad2fcbe66056bf86c4d752940bc2c13b9d2943aa83365ce08b73de250",
+      "retries": {
+        "spending": 0,
+        "viewing": 0
+      }
+    },
+    {
+      "description": "abandon x11 about, account 0, index 1",
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "",
+      "account": 0,
+      "index": 1,
+      "seed": "5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4",
+      "paths": {
+        "viewIndexNode": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "1",
+          "view"
+        ],
+        "spendingScalar": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "1",
+          "spend",
+          "secp256k1",
+          "sk"
+        ],
+        "viewingScalar": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "1",
+          "view",
+          "secp256k1",
+          "sk"
+        ],
+        "kemD": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "1",
+          "view",
+          "ML-KEM-768",
+          "d"
+        ],
+        "kemZ": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "1",
+          "view",
+          "ML-KEM-768",
+          "z"
+        ]
+      },
+      "viewIndexNode": "bc8c8f416c1149eefb5a07abfcff210627ac3c814b4cea6c5ebdab46c07d3c2abd520a3d1c30820ff26a450fc9f9700d72b3490806dc3588033fbef57ac5db36",
+      "spendingScalar": "0f7abfbdaed72f6dcf532e585e3e4a0e4eace49912192cce24b9d7e451b2d474",
+      "viewingScalar": "1beac6029b4a23275854c7250b02f563abf801ce659bb614d800dc09af8bb3f9",
+      "kemD": "a5c28e5bfa85ce385574acf3a83ac5d83130dfacadd9fe9e8611967b7d43191f",
+      "kemZ": "7a4e1a4123abfc16a5b2dbb983d0c67f39db4da8267b1a356259ad827156a08c",
+      "seed8441": "0f7abfbdaed72f6dcf532e585e3e4a0e4eace49912192cce24b9d7e451b2d4741beac6029b4a23275854c7250b02f563abf801ce659bb614d800dc09af8bb3f9a5c28e5bfa85ce385574acf3a83ac5d83130dfacadd9fe9e8611967b7d43191f7a4e1a4123abfc16a5b2dbb983d0c67f39db4da8267b1a356259ad827156a08c",
+      "spendingPublicKey": "0334cf017f3eed81a9ae41ebe0d70b90f9801280706916d5523355a0415b89490b",
+      "viewingPublicKey": "02e6caa0d5891f8488deb16a699d0f4b879a7e99402acb1c59cf5fde5ce87092a0",
+      "encapsulationKeySha256": "6eb3f4132dcc91f9b20221d07a832c02350af4ee40177f5b672626fe8177d9f6",
+      "metaAddressLength": 1250,
+      "metaAddressKeccak256": "1896d61146f3be7f92c6a4aac4de60bf8d58e9a9a73ef06d3b08b571c019b201",
+      "retries": {
+        "spending": 0,
+        "viewing": 0
+      }
+    },
+    {
+      "description": "abandon x11 about, passphrase TREZOR, account 0, index 0",
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+      "passphrase": "TREZOR",
+      "account": 0,
+      "index": 0,
+      "seed": "c55257c360c07c72029aebc1b53c05ed0362ada38ead3e3e9efa3708e53495531f09a6987599d18264c1e1c92f2cf141630c7a3c4ab7c81b2f001698e7463b04",
+      "paths": {
+        "viewIndexNode": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "view"
+        ],
+        "spendingScalar": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "spend",
+          "secp256k1",
+          "sk"
+        ],
+        "viewingScalar": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "view",
+          "secp256k1",
+          "sk"
+        ],
+        "kemD": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "view",
+          "ML-KEM-768",
+          "d"
+        ],
+        "kemZ": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "view",
+          "ML-KEM-768",
+          "z"
+        ]
+      },
+      "viewIndexNode": "6b953a14206d107aef8d1505085d32997997f3182fb40d34db63a1b10cee11c128fef69fed19a285754375372306150c91f6aab6dc2ed23b2b45177283f65990",
+      "spendingScalar": "d6ed3a0ba545bccf0e3d37f4fada84e0388cddc3b0123adc434483de4b9ea557",
+      "viewingScalar": "30fecd0a7a7d7aaad65335efbf4721eaff744312f23ddcbebed9637a18615b03",
+      "kemD": "d351ba83744ca9d0b562b20d13053ce8f3b3cb47dd60f6d6804586f588be8188",
+      "kemZ": "547654efca8b3b3158c821e539d578d43b9a0d8685ab8a74bceb33c7efaf980d",
+      "seed8441": "d6ed3a0ba545bccf0e3d37f4fada84e0388cddc3b0123adc434483de4b9ea55730fecd0a7a7d7aaad65335efbf4721eaff744312f23ddcbebed9637a18615b03d351ba83744ca9d0b562b20d13053ce8f3b3cb47dd60f6d6804586f588be8188547654efca8b3b3158c821e539d578d43b9a0d8685ab8a74bceb33c7efaf980d",
+      "spendingPublicKey": "02f86f943854b952af4afa582fb48dd7f1c539884bf501c3a3898a0ecd702c2a3b",
+      "viewingPublicKey": "028226d2de3aa2861ebc484cd6aa1f10707eb58db502851da8da58af2634caacb6",
+      "encapsulationKeySha256": "57efa8eef229d59d2350ed20bd94ee112e25797111f1d63bbb418002c2e6cb45",
+      "metaAddressLength": 1250,
+      "metaAddressKeccak256": "9632864757b0bc22d344a5274252836bac8ddd51f60f83d1352adcfa77041f73",
+      "retries": {
+        "spending": 0,
+        "viewing": 0
+      }
+    },
+    {
+      "description": "abandon x23 art, account 1, index 0",
+      "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+      "passphrase": "",
+      "account": 1,
+      "index": 0,
+      "seed": "408b285c123836004f4b8842c89324c1f01382450c0d439af345ba7fc49acf705489c6fc77dbd4e3dc1dd8cc6bc9f043db8ada1e243c4a0eafb290d399480840",
+      "paths": {
+        "viewIndexNode": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "1",
+          "erc-8441",
+          "0",
+          "view"
+        ],
+        "spendingScalar": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "1",
+          "erc-8441",
+          "0",
+          "spend",
+          "secp256k1",
+          "sk"
+        ],
+        "viewingScalar": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "1",
+          "erc-8441",
+          "0",
+          "view",
+          "secp256k1",
+          "sk"
+        ],
+        "kemD": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "1",
+          "erc-8441",
+          "0",
+          "view",
+          "ML-KEM-768",
+          "d"
+        ],
+        "kemZ": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "1",
+          "erc-8441",
+          "0",
+          "view",
+          "ML-KEM-768",
+          "z"
+        ]
+      },
+      "viewIndexNode": "4d55bea903513062f32112bc21f07be7d3f29138534121501ee2a0cbb341bcf2e3c86e5dc89634caa1e2463ee7ac78f255931228a5206ccff54586b7b50d6e2c",
+      "spendingScalar": "b60318f05f8953fe12650e7cef788c527ba06305a8da686e4a1dec8f3c17320a",
+      "viewingScalar": "16da41540fa6387e73fbc7d29149325ceadd6649a6dbb402f0ff558b8b568552",
+      "kemD": "516e05822d538e832a8199e38dd534b8ecd2ea5f5347e6175158f2e3b423a96b",
+      "kemZ": "f097470205a0658511f2a0f0b25a2354b6cf66f79903195a01ecaebc7fa8836d",
+      "seed8441": "b60318f05f8953fe12650e7cef788c527ba06305a8da686e4a1dec8f3c17320a16da41540fa6387e73fbc7d29149325ceadd6649a6dbb402f0ff558b8b568552516e05822d538e832a8199e38dd534b8ecd2ea5f5347e6175158f2e3b423a96bf097470205a0658511f2a0f0b25a2354b6cf66f79903195a01ecaebc7fa8836d",
+      "spendingPublicKey": "024ff0a72aadcf48080a0da074af557d3fbc4d819c39f552c5af6c0f4e9c0a4b88",
+      "viewingPublicKey": "03ee42b055c2235837b0d72dcad9d53d4ad8128869b062e64eaf4170cb18a312d1",
+      "encapsulationKeySha256": "cf3ce3a4a984341b687f56c4712b8e32c1032531dffae07845992ddfa9066f75",
+      "metaAddressLength": 1250,
+      "metaAddressKeccak256": "33b75ba9363bc22933c9dff5f142ec7c38e4f992fdd2a4dc2d37906b307d191b",
+      "retries": {
+        "spending": 0,
+        "viewing": 0
+      }
+    },
+    {
+      "description": "all x12, the SLIP-0027 master secret, account 0, index 0",
+      "mnemonic": "all all all all all all all all all all all all",
+      "passphrase": "",
+      "account": 0,
+      "index": 0,
+      "seed": "c76c4ac4f4e4a00d6b274d5c39c700bb4a7ddc04fbc6f78e85ca75007b5b495f74a9043eeb77bdd53aa6fc3a0e31462270316fa04b8c19114c8798706cd02ac8",
+      "paths": {
+        "viewIndexNode": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "view"
+        ],
+        "spendingScalar": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "spend",
+          "secp256k1",
+          "sk"
+        ],
+        "viewingScalar": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "view",
+          "secp256k1",
+          "sk"
+        ],
+        "kemD": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "view",
+          "ML-KEM-768",
+          "d"
+        ],
+        "kemZ": [
+          "m",
+          "SLIP-9999",
+          "60",
+          "0",
+          "erc-8441",
+          "0",
+          "view",
+          "ML-KEM-768",
+          "z"
+        ]
+      },
+      "viewIndexNode": "45a823d1b03d18e712562958313f9541f653e15422e24719985ae0cf9874249bb83bb044fb2c63ccd68ed3407fedbd79575cdce508028a0c3cd6f0b43e255b0d",
+      "spendingScalar": "9a6cdff9d2eb26d43177b3243883c4654417ed536b9be2ff0393f46741fcd083",
+      "viewingScalar": "b2e8e6b92cb22f074a2b5416f44dc4eeef3aa63c82a3310e70b7e7b454b0ca92",
+      "kemD": "95b8a860434e8a3844b473a2cc5790fbfd33ea2e1a127db69cb41c65ecc7d4f5",
+      "kemZ": "0b16879c6ee22c7b90f8298a2e8ab26efc966d31b14e7473ab2990ba80020773",
+      "seed8441": "9a6cdff9d2eb26d43177b3243883c4654417ed536b9be2ff0393f46741fcd083b2e8e6b92cb22f074a2b5416f44dc4eeef3aa63c82a3310e70b7e7b454b0ca9295b8a860434e8a3844b473a2cc5790fbfd33ea2e1a127db69cb41c65ecc7d4f50b16879c6ee22c7b90f8298a2e8ab26efc966d31b14e7473ab2990ba80020773",
+      "spendingPublicKey": "0311b981d118f06ffbd3d43db8e2cd9bb9aa7cc0315520766d82a9f3167fe7275d",
+      "viewingPublicKey": "03560bdf53cd435ad16241e8fd493c68e0702dacf959b1db437348653969d276e8",
+      "encapsulationKeySha256": "06e149aa5df89acf9031517daa8ebcdaad1951d3d9056e59195ff9db819a512e",
+      "metaAddressLength": 1250,
+      "metaAddressKeccak256": "67c4a86ce742041d96ec806234663c60b6f6f4d7462996a62e35df5a049af290",
+      "retries": {
+        "spending": 0,
+        "viewing": 0
+      }
+    }
+  ]
+}

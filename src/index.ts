@@ -208,3 +208,23 @@ export {
   parseVerifierWord,
 } from './verifier-pin.ts';
 export type { PinnedVerifier, VerifierIo, VerifierKat, VerifierPin } from './verifier-pin.ts';
+export {
+  slip21MasterNode,
+  slip21ChildNode,
+  slip21Key,
+  slip21NodeAt,
+  slip0027InputValue,
+  slip0027IntegerLabel,
+  slip0027MasterSecretFromPhrase,
+  SLIP21_MASTER_KEY,
+} from './slip0027.ts';
+export {
+  slip0027StealthFromPhrase,
+  slip0027StealthFromSeed,
+  slip0027ViewIndexPath,
+  slip0027ViewIndexNodeFromPhrase,
+  slip0027TrackingKeyFromViewNodeData,
+  SLIP0027_STEALTH_STATUS,
+  SLIP0027_STEALTH_FIRST_LABEL,
+} from './slip0027-stealth.ts';
+export type { Slip0027StealthOptions, Slip0027StealthResult } from './slip0027-stealth.ts';

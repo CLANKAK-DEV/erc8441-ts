@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+Added (EXPERIMENTAL, provisional: ERC-8441 scheme 3 keys via SLIP-0027)
+- `slip21MasterNode`, `slip21ChildNode`, `slip21Key`, `slip21NodeAt`, `slip0027InputValue`, `slip0027IntegerLabel`, `slip0027MasterSecretFromPhrase`.
+- `slip0027StealthFromPhrase`, `slip0027StealthFromSeed`, `slip0027ViewIndexNodeFromPhrase`, `slip0027TrackingKeyFromViewNodeData`, `slip0027ViewIndexPath`. Every one requires `{ experimental: true }`. Labels are provisional until the SLIP-0027 first label and the secp256k1 row settle. Defaults unchanged.
+- Generator and oracle `assets/slip0027-stealth/oracle.py`, vectors `assets/slip0027-stealth/vectors.json`, tests `tests/slip0027-stealth.test.ts`, docs `docs/SLIP-0027-STEALTH.md`.
+
 Changed (ERC-8543 `E`: default back to the original formula from the root)
 - `backupSeedFromPhrase` returns the original `E` from the root `R` again (same function as `backupSeedFromPhraseLegacy`). For `abandon` x23 `art` with an empty passphrase that is `0x0ae173a0...c678`. Breaking for callers that adopted the sub-root default of PR 25 (`0x0e96084b...a848`): they restore those entries with `backupSeedFromPhraseSubRoot`.
 - `backupSeedFromPhraseSubRoot` (sub-root `erc-8543/registry`) stays available, opt-in and marked not for new entries, until ERC-8499 and ERC-8543 publish SLIP-0027 vectors.
