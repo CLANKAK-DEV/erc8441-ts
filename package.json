@@ -42,7 +42,8 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit --pretty false",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "pq-derivation-vectors": "node scripts/pq-derivation-vectors.ts && python3 assets/pq-derivation-cross-check/generate.py"
   },
   "engines": {
     "node": "^20.19.0 || ^22.13.0 || >=24"

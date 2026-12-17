@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased: PQ derivation cross-check vectors (experimental, provisional)
+
+- assets/pq-derivation-cross-check: vectors for an ERC-8441 scheme 3 meta-address from a BIP-39 seed under two candidate derivations: path A, SLIP-0010 hardened only with an own master key string (shape of ethereum/lean-sphincs PR 117), and path B, SLIP-0027 scheme below account (src/slip0027-stealth.ts). Four public test mnemonics, intermediate nodes, ML-KEM-768 d and z, sha256(ek), secp256k1 keys and the full meta-address.
+- Two implementations agree on every value: scripts/pq-derivation-vectors.ts (@noble, @scure) and assets/pq-derivation-cross-check/generate.py (hashlib, hmac, cryptography, openssl ML-KEM-768). Path A's engine reproduces SLIP-0010 ed25519 vector 1 and the five S values of PR 117.
+- Recovery break: the same phrase gives three different meta-addresses under path A, path A with coin type 60 and path B, and a payment to one is invisible to the others without any error.
+- Nothing in the package API changes; no default derivation changes.
+
 ## Unreleased
 
 Added (EXPERIMENTAL, provisional: ERC-8441 scheme 3 keys via SLIP-0027)
