@@ -27,8 +27,10 @@ As the ERC's Backwards Compatibility section states: for the same phrase, `S` an
 This package therefore:
 
 - derives every seed and application secret from a sub-root;
-- makes `backupSeedFromPhrase` (and `backupSeedFromPhraseSubRoot`, the same function) return E under the sub-root: `K = sub-root(R, "erc-8543/registry")`, then `PQRecoveryRegistry/E/v1` from `K`, matching the agreement in ethereum/ERCs PR 2313. Provisional until ERC-8543 names the sub-root;
-- keeps `backupSeedFromPhraseLegacy` (E from `R` under `PQRecoveryRegistry/E/v1`), opt-in, so registrations made against the ERC-8543 draft text at `af759c05` can still be restored.
+- (until 17 December 2026) made `backupSeedFromPhrase` (and `backupSeedFromPhraseSubRoot`, then the same function) return E under the sub-root: `K = sub-root(R, "erc-8543/registry")`, then `PQRecoveryRegistry/E/v1` from `K`, matching the agreement in ethereum/ERCs PR 2313. Provisional until ERC-8543 names the sub-root;
+- kept `backupSeedFromPhraseLegacy` (E from `R` under `PQRecoveryRegistry/E/v1`), opt-in, so registrations made against the ERC-8543 draft text at `af759c05` can still be restored.
+
+Update 17 December 2026: ERC-8499 is being rebuilt on SLIP-0027, so E changes once more. `backupSeedFromPhrase` returns the original E from `R` again (same as `backupSeedFromPhraseLegacy`), and `backupSeedFromPhraseSubRoot` is opt-in and not for new entries, until the SLIP-0027 vectors are out.
 
 ## Vectors
 
@@ -39,4 +41,4 @@ This package therefore:
 - `erc8499SubRoot(parent, label, parentIsRoot?)`, `erc8499ChainSubRoot(phrase, passphrase?, label?)`
 - `erc8499StatelessSeed`, `erc8499StatefulSeed`, `erc8499AppSecret` (all take a sub-root)
 - `erc8499Fingerprint(subRoot)`
-- `backupSeedFromPhrase` (= `backupSeedFromPhraseSubRoot`), `backupSeedFromPhraseLegacy` / `ERC8543_E_SUB_ROOT_LABEL`
+- `backupSeedFromPhrase` (= `backupSeedFromPhraseLegacy`, original root formula), `backupSeedFromPhraseSubRoot` (opt-in) / `ERC8543_E_SUB_ROOT_LABEL`

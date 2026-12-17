@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+Changed (ERC-8543 `E`: default back to the original formula from the root)
+- `backupSeedFromPhrase` returns the original `E` from the root `R` again (same function as `backupSeedFromPhraseLegacy`). For `abandon` x23 `art` with an empty passphrase that is `0x0ae173a0...c678`. Breaking for callers that adopted the sub-root default of PR 25 (`0x0e96084b...a848`): they restore those entries with `backupSeedFromPhraseSubRoot`.
+- `backupSeedFromPhraseSubRoot` (sub-root `erc-8543/registry`) stays available, opt-in and marked not for new entries, until ERC-8499 and ERC-8543 publish SLIP-0027 vectors.
+- Reason: ERC-8499 is being rebuilt on SLIP-0027, so `E` changes once more; holding the original default keeps ERC-8543 at two formulas, as asked on ethereum/ERCs PR 2313.
+
 Fixed (follow-ups from the review of PR 18, 16 December 2026)
 - Changed: `encodeAnnounceFor` throws `invalid-suite` when its `schemeId` argument is not the one the address was generated under (it used to encode an announcement no scanner finds). `generateStealthAddress` now returns that `schemeId`. The field is optional in the type; without it the `ephemeralPubKey` length is checked, also under schemeId 1.
 - `scanLog` copies `metadata` given as a Node `Buffer`; the returned metadata used to share the caller's memory.

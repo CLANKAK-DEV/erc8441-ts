@@ -115,7 +115,7 @@ describe('ERC-8499 sub-roots (merged, ERCs PR 2370)', () => {
     expect(hex(K)).toBe(V.erc8543E.subRoot);
     expect(hex(erc8499AppSecret(K, V.erc8543E.appLabel))).toBe(V.erc8543E.E);
     expect(hex(backupSeedFromPhraseSubRoot(V.cases[0].mnemonic))).toBe(V.erc8543E.E);
-    expect(hex(backupSeedFromPhrase(V.cases[0].mnemonic))).toBe(V.erc8543E.E);
+    expect(hex(backupSeedFromPhrase(V.cases[0].mnemonic))).toBe(V.erc8543E.EFromRoot);
     expect(hex(backupSeedFromPhraseLegacy(V.cases[0].mnemonic))).toBe(V.erc8543E.EFromRoot);
   });
 });

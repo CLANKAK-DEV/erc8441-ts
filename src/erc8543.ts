@@ -132,13 +132,15 @@ export function wordsToBackupSeed(words: string): Uint8Array {
 }
 
 /**
- * Legacy, opt-in: `E` from a phrase the wallet already has, as the ERC-8543 draft text (ethereum/ERCs
- * PR 2313 at af759c05) writes it: the ERC-8499 application secret for account `0` under the label
- * `PQRecoveryRegistry/E/v1`, taken from the root `R`. Merged ERC-8499 forbids deriving from a root,
- * so this exists only to restore registrations made with it. New backups use `backupSeedFromPhrase`,
- * which derives `E` under the sub-root `erc-8543/registry`. See docs/ERC-8499-SUBROOTS.md. The same words then restore the
- * account, its committed key and its rotation secrets in any ERC-8543 wallet, with no second backup.
- * Hash functions only (PBKDF2, HKDF-SHA512); nothing passes through BIP-32. Secret.
+ * `E` from a phrase the wallet already has, with the original formula from the root, as the ERC-8543
+ * draft text (ethereum/ERCs PR 2313 at af759c05) writes it: the ERC-8499 application secret for
+ * account `0` under the label `PQRecoveryRegistry/E/v1`, taken from the root `R`. This is the same
+ * function as `backupSeedFromPhrase`, which is the default again: ERC-8499 is being rebuilt on
+ * SLIP-0027 (ethereum-magicians.org/t/30375/47), so `E` changes once more, and until the SLIP-0027
+ * vectors are out only two formulas should exist, this one and the final one (johba37 on PR 2313,
+ * 16 Dec 2026). The same words restore the account, its committed key and its rotation secrets in any
+ * ERC-8543 wallet, with no second backup. Hash functions only (PBKDF2, HKDF-SHA512); nothing passes
+ * through BIP-32. Secret.
  */
 export function backupSeedFromPhraseLegacy(phrase: string, passphrase = ''): Uint8Array {
   const root = erc8499Root(phrase, passphrase);
@@ -158,11 +160,12 @@ export function backupSeedFromPhraseLegacy(phrase: string, passphrase = ''): Uin
 export const ERC8543_E_SUB_ROOT_LABEL = 'erc-8543/registry';
 
 /**
- * `E` under merged ERC-8499: `K = sub-root(R, "erc-8543/registry")`, then the application secret for
- * account `0` under `PQRecoveryRegistry/E/v1` from `K`. This is the same function as
- * `backupSeedFromPhrase`; the name stays for callers that adopted it before it became the default.
- * Gives a different `E` than `backupSeedFromPhraseLegacy` for the same phrase. Provisional until
- * ERC-8543 names the sub-root. Secret.
+ * Opt-in, not for new entries: `E` under merged ERC-8499 with sub-roots, `K = sub-root(R,
+ * "erc-8543/registry")`, then the application secret for account `0` under `PQRecoveryRegistry/E/v1`
+ * from `K`. It was the default of `backupSeedFromPhrase` between PR 25 and this change. Kept so that
+ * entries registered with that default can be restored. Gives a different `E` than
+ * `backupSeedFromPhrase` for the same phrase. Superseded once the SLIP-0027 vectors for ERC-8543
+ * `E` are out. Secret.
  */
 export function backupSeedFromPhraseSubRoot(phrase: string, passphrase = ''): Uint8Array {
   const root = erc8499Root(phrase, passphrase);
@@ -542,11 +545,12 @@ export function checkRecoveryEntry(
 }
 
 /**
- * `E` from a phrase the wallet already has. Default: merged ERC-8499, through the sub-root
- * `erc-8543/registry` (same as `backupSeedFromPhraseSubRoot`). The same words restore the account, its
- * committed key and its rotation secrets in any ERC-8543 wallet, with no second backup. Hash functions
- * only (PBKDF2, HKDF-SHA512); nothing passes through BIP-32. Secret.
+ * `E` from a phrase the wallet already has. Default: the original formula from the root `R` (same as
+ * `backupSeedFromPhraseLegacy`), held until ERC-8499 and ERC-8543 publish their SLIP-0027 vectors.
+ * The sub-root formula is opt-in as `backupSeedFromPhraseSubRoot`. The same words restore the
+ * account, its committed key and its rotation secrets in any ERC-8543 wallet, with no second backup.
+ * Hash functions only (PBKDF2, HKDF-SHA512); nothing passes through BIP-32. Secret.
  */
 export function backupSeedFromPhrase(phrase: string, passphrase = ''): Uint8Array {
-  return backupSeedFromPhraseSubRoot(phrase, passphrase);
+  return backupSeedFromPhraseLegacy(phrase, passphrase);
 }

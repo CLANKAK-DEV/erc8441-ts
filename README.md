@@ -439,14 +439,14 @@ The 24 words only carry the BIP-39 checksum over `E`, which catches a mistyped w
 
 A wallet that already has a BIP-39 phrase does not need a second backup.
 
-- `backupSeedFromPhrase(phrase, passphrase?)` returns the default `E` under merged ERC-8499: the application secret for account `0` under the label `PQRecoveryRegistry/E/v1`, taken from the sub-root `erc-8543/registry` (agreed in ethereum/ERCs PR 2313, provisional until ERC-8543 names it). The phrase `abandon` x23 `art` with an empty passphrase gives `E = 0x0e96084b...a848`. `backupSeedFromPhraseSubRoot` is the same function under its earlier name.
-- `backupSeedFromPhraseLegacy` is the opt-in legacy path: the same label taken from the root `R`, as the [ERC-8543](https://github.com/ethereum/ERCs/pull/2313) draft text still writes it and as merged [ERC-8499](https://github.com/ethereum/ERCs/blob/master/ERCS/erc-8499.md) no longer allows. Only to restore registrations made against that draft. The same phrase gives `E = 0x0ae173a0...c678`.
-- Earlier versions of this package returned the root `E` from `backupSeedFromPhrase`. A caller that relied on that must switch to `backupSeedFromPhraseLegacy`.
+- `backupSeedFromPhrase(phrase, passphrase?)` returns the `E` with the original formula from the root `R`: the ERC-8499 application secret for account `0` under the label `PQRecoveryRegistry/E/v1`, as the [ERC-8543](https://github.com/ethereum/ERCs/pull/2313) draft text writes it. The phrase `abandon` x23 `art` with an empty passphrase gives `E = 0x0ae173a0...c678`. `backupSeedFromPhraseLegacy` is the same function under its earlier name.
+- `backupSeedFromPhraseSubRoot` is the opt-in sub-root path, not for new entries: the same label taken from the sub-root `erc-8543/registry`. The same phrase gives `E = 0x0e96084b...a848`. It was the default between PR 25 and this change, and stays available so entries registered with it can be restored.
+- The default is the root formula again because [ERC-8499 is being rebuilt on SLIP-0027](https://ethereum-magicians.org/t/erc-8499-hash-based-key-derivation-from-bip-39/30375/47), so `E` changes once more. Until those vectors are out, ERC-8543 only needs two formulas: the original one and the final one (asked by johba37 on PR 2313). A caller that adopted the sub-root default must switch to `backupSeedFromPhraseSubRoot` to restore those entries.
 
 Merged ERC-8499 (ethereum/ERCs PR 2370) derives every seed and secret from a **sub-root**, never from `R` directly. See `docs/ERC-8499-SUBROOTS.md`. `tests/erc8499-subroots.test.ts` runs every merged vector, including the fingerprint `aa1ad82d` for `slip44:60`.
 
 ```ts
-const E = backupSeedFromPhrase(phrase);   // sub-root erc-8543/registry; same words restore the entry and the stealth keys
+const E = backupSeedFromPhrase(phrase);   // original formula from the root; same words restore the entry and the stealth keys
 const b = deriveBackup(E, account);
 ```
 
