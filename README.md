@@ -19,6 +19,8 @@ Maintained by Sirius, an independent ERC-8441 implementer (not an author of the 
 Dependencies: `@noble/curves`, `@noble/hashes`, `@noble/post-quantum`, and `@scure/bip39` for the 24-word backup. No network calls and no key storage: the host wallet supplies keys and logs.
 
 
+Every export with its signature, errors and scheme: [docs/API.md](docs/API.md).
+
 What scheme 3 protects against a quantum attacker, and what it does not: [docs/PQ-STATUS.md](docs/PQ-STATUS.md).
 
 Every scheme 3 component scored against the 160-bit long-term security level (classical and quantum bits, verdict and mitigation per row): [docs/SECURITY-LEVEL-160.md](docs/SECURITY-LEVEL-160.md). Short status: [docs/SCHEME3-160.md](docs/SCHEME3-160.md). EIP-8141 frame helpers default to the 160-bit leanSPHINCS set (`DEFAULT_PQ_FRAME_SCHEME = 'leansphincs-160'`) and add ML-DSA-65; ML-DSA-44 and the 144-bit leanSPHINCS set need `{ allowBelow160: true }`.
