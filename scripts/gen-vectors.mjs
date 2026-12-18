@@ -1,0 +1,107 @@
+/**
+ * Deterministic ERC-8441 scheme 3 vector file for the ERC text: writes vectors/scheme3-v1.json in the
+ * conformance format (the shape of conformance/generated.json, documented in docs/CONFORMANCE-FORMAT.md)
+ * with a sha256 line over its content.
+ *
+ *   node scripts/gen-vectors.mjs           write vectors/scheme3-v1.json
+ *   node scripts/gen-vectors.mjs --check   regenerate in memory and exit 1 unless the file is byte-identical,
+ *                                          its sha256 line matches, and its content equals conformance/generated.json
+ *
+ * All inputs are fixed: recipient A is the V3-09 seed of the ERC's own Section 2 vectors, everything else is
+ * sha256("erc8441-conformance/v1/<label>"), the same labels conformance/generate.ts uses. Imports the
+ * TypeScript sources directly, so it needs a Node with type stripping on by default (22.18 or later).
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { URL } from 'node:url';
+import { Buffer } from 'node:buffer';
+import console from 'node:console';
+import process from 'node:process';
+
+import { fromHex, toHex } from '../src/bytes.ts';
+import { computeStealthKey, generateKeys, generateStealthAddress } from '../src/index.ts';
+
+const root = new URL('../', import.meta.url);
+const OUT = new URL('vectors/scheme3-v1.json', root);
+const section2 = JSON.parse(readFileSync(new URL('tests/vectors/section-2.json', root), 'utf8'));
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest();
+const label = (s) => new Uint8Array(sha256(Buffer.from(`erc8441-conformance/v1/${s}`, 'utf8')));
+const concat = (...parts) => Uint8Array.from(parts.flatMap((p) => [...p]));
+
+function recipient(seed) {
+  const k = generateKeys(seed);
+
+  return { seed: toHex(seed), metaAddress: toHex(k.metaAddress), trackingKey: toHex(k.trackingKey), spendingKey: toHex(k.masterKey) };
+}
+
+function pay(meta, tag) {
+  const esk = label(`esk/${tag}`);
+  const m = label(`m/${tag}`);
+  const g = generateStealthAddress(fromHex(meta), { ephemeralSecretKey: esk, encapsulationRandomness: m });
+
+  return { esk: toHex(esk), m: toHex(m), stealthAddress: g.stealthAddress, ephemeralPubKey: toHex(g.ephemeralPubKey), viewTag: g.viewTag };
+}
+
+function build() {
+  const A = recipient(fromHex(section2.vectors['V3-09'].given.keygen_seed));
+  const B = recipient(concat(label('B/0'), label('B/1'), label('B/2'), label('B/3')));
+  const paymentsA = Array.from({ length: 8 }, (_, i) => {
+    const p = pay(A.metaAddress, `A/${i}`);
+    const sk = computeStealthKey(p.stealthAddress, fromHex(p.ephemeralPubKey), fromHex(A.trackingKey), fromHex(A.spendingKey));
+
+    return { ...p, stealthKey: toHex(sk) };
+  });
+  const paymentB = pay(B.metaAddress, 'B/0');
+  const content = { recipients: { A, B }, paymentsA, paymentB };
+  const digest = sha256(Buffer.from(JSON.stringify(content), 'utf8')).toString('hex');
+  const file = {
+    version: 1,
+    scheme: 'ERC-8441 scheme 3 (schemeId 3, ML-KEM-768 + secp256k1)',
+    generatedBy: 'erc8441-ts scripts/gen-vectors.mjs',
+    format: 'conformance format, see docs/CONFORMANCE-FORMAT.md; byte strings are 0x-prefixed lowercase hex, stealthAddress is EIP-55, viewTag is an integer 0..255',
+    inputs: 'recipient A seed = Section 2 vector V3-09 keygen_seed; every other input is sha256("erc8441-conformance/v1/<label>") with labels B/0..B/3, esk/A/i, m/A/i, esk/B/0, m/B/0',
+    sha256: `sha256(JSON.stringify({ recipients, paymentsA, paymentB })) = ${digest}`,
+    ...content,
+  };
+
+  return { text: `${JSON.stringify(file, null, 1)}\n`, content, digest };
+}
+
+const { text, content, digest } = build();
+
+if (process.argv.includes('--check')) {
+  const problems = [];
+  let current = '';
+
+  try {
+    current = readFileSync(OUT, 'utf8');
+  } catch {
+    problems.push('vectors/scheme3-v1.json is missing');
+  }
+
+  if (current !== '' && current !== text) problems.push('vectors/scheme3-v1.json differs from a fresh generation');
+
+  if (current !== '') {
+    const parsed = JSON.parse(current);
+    const own = { recipients: parsed.recipients, paymentsA: parsed.paymentsA, paymentB: parsed.paymentB };
+    const line = sha256(Buffer.from(JSON.stringify(own), 'utf8')).toString('hex');
+
+    if (!String(parsed.sha256).endsWith(line)) problems.push('the sha256 line does not match the file content');
+  }
+
+  const frozen = JSON.parse(readFileSync(new URL('conformance/generated.json', root), 'utf8'));
+
+  if (JSON.stringify({ recipients: frozen.recipients, paymentsA: frozen.paymentsA, paymentB: frozen.paymentB }) !== JSON.stringify(content)) {
+    problems.push('the content differs from conformance/generated.json');
+  }
+
+  if (problems.length > 0) {
+    console.error(problems.join('\n'));
+    process.exit(1);
+  }
+
+  console.log(`vectors/scheme3-v1.json ok: byte-identical, sha256 ${digest}, equal to conformance/generated.json`);
+} else {
+  writeFileSync(OUT, text);
+  console.log(`wrote vectors/scheme3-v1.json, sha256 ${digest}`);
+}
