@@ -174,6 +174,43 @@ type KeyGenOutput = {
 - Throws: nothing, it is a type.
 - Scheme: 3
 
+### `encodeTrackingKey`
+
+Serialize a scheme 3 tracking key as exactly 96 bytes: `viewing_ec(32) || d(32) || z(32)` (ERC-8441 section 2.1).
+
+```ts
+function encodeTrackingKey(parts: TrackingKey): Uint8Array;
+```
+
+- Throws: `invalid-length`, `invalid-scalar`.
+- Scheme: 3
+
+### `decodeTrackingKey`
+
+Parse a 96-byte scheme 3 tracking key into `{ viewingKey, d, z }` (`viewing_ec || d || z`, ERC-8441 section 2.1).
+
+```ts
+function decodeTrackingKey(trackingKey: Uint8Array): TrackingKey;
+```
+
+- Throws: `invalid-length`, `invalid-scalar`.
+- Scheme: 3
+
+### `TrackingKey`
+
+Decoded 96-byte scheme 3 tracking key: `viewing_ec(32) || d(32) || z(32)`.
+
+```ts
+type TrackingKey = {
+    viewingKey: Uint8Array;
+    d: Uint8Array;
+    z: Uint8Array;
+};
+```
+
+- Throws: nothing, it is a type.
+- Scheme: 3
+
 ## KEM
 
 ### `isValidEncapsulationKey`
@@ -576,6 +613,17 @@ function createScanner(trackingKey: Uint8Array, spendingPublicKey: Uint8Array, s
 - Throws: `invalid-length`, `invalid-scalar`, `invalid-point`.
 - Scheme: 3
 
+### `normalizeChainId`
+
+A `chainId` as a bigint, or `null` when it is not a uint256: NaN, Infinity, a fraction, a negative or an unsafe integer number, or a bigint outside 0 to 2^256 - 1.
+
+```ts
+function normalizeChainId(value: unknown): bigint | null;
+```
+
+- Throws: nothing.
+- Scheme: none
+
 ### `normalizeSchemeId`
 
 A `schemeId` as a bigint, or `null` when it is not a uint256: NaN, Infinity, a fraction, a negative or an unsafe integer number, or a bigint outside 0 to 2^256 - 1. Values that come from JSON can be any of these, so scanning treats them as a skip instead of letting `BigInt()` throw.
@@ -616,6 +664,7 @@ One announcement as the scanners take it.
 ```ts
 type AnnouncementFields = {
     schemeId?: number | bigint;
+    chainId?: number | bigint;
     caller?: string | Uint8Array;
     stealthAddress: string | Uint8Array;
     ephemeralPubKey: Uint8Array;
@@ -632,6 +681,7 @@ A payment the scanner found. `sharedSecret` is secret.
 
 ```ts
 type Match = {
+    chainId?: bigint;
     stealthAddress: Hex;
     sharedSecret: Uint8Array;
 };
@@ -681,6 +731,7 @@ type Receiver = {
     readonly publicMetaAddressHex: Hex;
     readonly closed: boolean;
     scan(announcements: Iterable<AnnouncementFields>): Match[];
+    scanByChain(announcements: Iterable<ChainAnnouncement>): ChainMatch[];
     scanOne(announcement: AnnouncementFields): Match | null;
     deriveStealthKey(match: Match): Uint8Array;
     close(): void;
@@ -700,6 +751,54 @@ type ReceiverKeys = {
 } | {
     spendingKey: Uint8Array | string;
     trackingKey: Uint8Array | string;
+};
+```
+
+- Throws: nothing, it is a type.
+- Scheme: 3
+
+### `deduplicationKey`
+
+Canonical per-chain deduplication key `${chainId}:${stealthAddress.toLowerCase()}` (ERC-8441 section 2.5).
+
+```ts
+function deduplicationKey(chainId: bigint, stealthAddress: Hex): string;
+```
+
+- Throws: nothing.
+- Scheme: 3
+
+### `scanAnnouncementsByChain`
+
+Scan announcements across multiple chains, deduplicating matches by `(chainId, stealthAddress)` (ERC-8441 section 2.5).
+
+```ts
+function scanAnnouncementsByChain(scanner: Scanner, announcements: Iterable<ChainAnnouncement>): ChainMatch[];
+```
+
+- Throws: nothing.
+- Scheme: 3
+
+### `ChainAnnouncement`
+
+An announcement tagged with the chain ID where it was observed (ERC-8441 section 2.5).
+
+```ts
+type ChainAnnouncement = AnnouncementFields & {
+    chainId: number | bigint;
+};
+```
+
+- Throws: nothing, it is a type.
+- Scheme: 3
+
+### `ChainMatch`
+
+A match tagged with its normalized chain ID, deduplicated per `(chainId, stealthAddress)`.
+
+```ts
+type ChainMatch = Match & {
+    chainId: bigint;
 };
 ```
 
