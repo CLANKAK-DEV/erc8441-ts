@@ -40,7 +40,7 @@ Required checks for every task: `npm run typecheck && npm run lint && npm test &
 
 ## T4: CHANGELOG entries for changes after the last listed item
 
-- Status: open
+- Status: in progress (PR #46)
 - Why: the "Unreleased" section of `CHANGELOG.md` does not mention later merges such as the ERC-8543 backup check (PR #14), SOUNDNESS.md updates, or the Measured gas table (PR #16).
 - Do: add the missing user-visible changes under "Unreleased" from `git log`. Do not bump the version.
 - Acceptance criteria:
