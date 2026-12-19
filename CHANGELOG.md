@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+Not listed until now (merged PRs from 8 to 17 December 2026 that changed behaviour or public docs, collected for T4)
+
+Changed
+- `selectSuite` refuses a silent downgrade: it moves on only between hybrid suites, and when the recipient published a hybrid entry and none is valid it throws `downgrade-refused` instead of returning the schemeId 1 entry. schemeId 1 needs `{ allowClassicalFallback: true }`. New `scanWithCursors` keeps one block cursor per schemeId, so a failed read for one scheme never skips or stalls another. README section "No downgrade to schemeId 1" (PR 9).
+- `@noble/post-quantum` 0.8.0, pinned exact (was `^0.5.4`); `@noble/curves` and `@noble/hashes` `^2.5.0`. No call used here changed and every output is the same (PR 10).
+
+Added
+- `createReceiver`, a receiver handle over the scheme 3 keys (PR 8).
+- ERC-8543 backup check record: `createBackupCheck`, `verifyBackupCheck`, `backupCheckChecksum`, `encodeBackupCheckText`, `parseBackupCheckText`, `assertMetaAddressMatchesBackup`. The checksum covers the public meta-address and commitment; an unknown version or schemeId is refused with `unsupported-backup`, a wrong checksum with `backup-checksum` (PR 14).
+- EIP-8141: one claim key rule, `keccak256(pk)`, for ML-DSA-44 (EIPs PR 12902) and leanSPHINCS (EIPs PR 12912) (PR 14).
+- `src/verifier-pin.ts`: `assertVerifierPinned` accepts a PQ verifier only by address and code hash and parameter set, refuses a delegated EOA, and accepts a code-less precompile only when the caller allows it and known-answer tests pass through `eth_call`. `PQ_PARAM_SET_IDS`, `parseVerifierWord`, `EMPTY_CODE_HASH`, error code `unpinned-verifier`. Reason: the leanSPHINCS set behind EIP-8141's `0x81a3` was replaced in place on 11 December (PR 21).
+- `tests/vectors/scheme3-known-answers.json`: 12 known-answer vectors for scheme 3 (KA-A0 to KA-E0) with fixed `esk` and `m`, the expected address, `epk || ct`, view tag and one-time key; generator `npm run known-answers`, section in `conformance/README.md` (PR 24, issue 15).
+- The vector generators (`npm run spec-trace`, `npm run known-answers`, `conformance/generate.ts`) check their output in memory and write only when it is complete, through a temp file and rename; otherwise they print `incomplete vector output, nothing written` and exit 1. Vector files unchanged (PR 27).
+- `scripts/bench.ts` and `docs/BENCHMARKS.md`: generate, announce, scan per 1,000 announcements and one-time key derivation for scheme 1 and scheme 3, measured on one machine (PR 38).
+
+Docs
+- README: where EIP-8288 helps scheme 3 (PR 4); "Verify your implementation in 60 seconds", badges and the "Who passes" table (PR 7, CI column in PR 13); Deployments table with explorer and Sourcify links (PR 14); "Measured gas (receipt)" table, every row from a receipt or a recorded local run with its pq-measure commit (PR 16).
+- `docs/PQ-STATUS.md`: what scheme 3 protects and what it does not (PR 11).
+- `SOUNDNESS.md`: 11 scheme 3 invariants with one test each in `tests/soundness.test.ts` (PR 12); double sealing, threat model table, S12 backup check and S13 EIP-8141 claim key (PR 14).
+- `docs/SECURITY-LEVEL-160.md`: every component scheme 3 relies on scored against the 160-bit level of Magicians 30775, with `tests/security-level-160.test.ts` pinning the sizes it scores (PR 20).
+- `docs/SPEC-COVERAGE.md`: 89 rows for ERC-8441 sections 1 to 3, each with its `src` function and tests; every MUST and MUST NOT row has a test (PR 35).
+- `docs/API.md`: one entry for each export of `src/index.ts`, checked in CI by `scripts/check-api-docs.mjs`. A PR that adds or changes an export must update it (PR 37).
+- `docs/RELEASE-0.3.0.md`: draft release notes and checklist; no version bump, nothing published (PR 33).
+
+Tests and CI
+- Tacit adapter for the conformance suite, `conformance/adapters/tacit.ts` (PR 6).
+- CI runs `npm run conformance` on every pull request and push to `main` (PR 29). New `release-check` workflow: build, a CHANGELOG heading for the package version, `npm pack --dry-run` with a check for secrets and test folders, and an import of the packed tarball; never publishes (PR 19).
+- `tests/roundtrip.property.test.ts`: seeded round trips, 200 receivers per scheme (PR 32). `tests/differential.scheme3.test.ts`: 2,000 seeded scheme 3 cases through the conformance adapter interface against the spec oracle, other adapters by `DIFFERENTIAL_ADAPTER` (PR 34). `tests/spec-coverage.test.ts` (PR 35). Tests for three gaps found by hand-made mutants in the ML-KEM encapsulation key check and `bindScanner` (PR 36). `tests/key-validation.test.ts`, 19 tests (PR 40). No source change in these PRs.
+
 Fixed (follow-ups from the review of PR 18, 16 December 2026)
 - Changed: `encodeAnnounceFor` throws `invalid-suite` when its `schemeId` argument is not the one the address was generated under (it used to encode an announcement no scanner finds). `generateStealthAddress` now returns that `schemeId`. The field is optional in the type; without it the `ephemeralPubKey` length is checked, also under schemeId 1.
 - `scanLog` copies `metadata` given as a Node `Buffer`; the returned metadata used to share the caller's memory.
