@@ -8,6 +8,48 @@ import { spendKey } from './methods.ts';
 import { createScanner, scanAnnouncement, scanAnnouncements, type AnnouncementFields, type Match, type Scanner } from './scanner.ts';
 import { SCHEME_3, type HybridSuite } from './suite.ts';
 
+/** An announcement tagged with the chain ID where it was observed (ERC-8441 section 2.5). */
+export type ChainAnnouncement = AnnouncementFields & {
+  chainId: number | bigint;
+};
+
+/** A match tagged with its normalized chain ID, deduplicated per `(chainId, stealthAddress)`. */
+export type ChainMatch = Match & {
+  chainId: bigint;
+};
+
+/** Canonical per-chain deduplication key `${chainId}:${stealthAddress.toLowerCase()}` (ERC-8441 section 2.5). */
+export function deduplicationKey(chainId: bigint, stealthAddress: Hex): string {
+  return `${chainId}:${stealthAddress.toLowerCase()}`;
+}
+
+/**
+ * Scan announcements across multiple chains, deduplicating matches by `(chainId, stealthAddress)`
+ * (ERC-8441 section 2.5). Replays on the same chain collapse to one match, while the same
+ * announcement replayed on another chain is preserved as its own per-chain match.
+ */
+export function scanAnnouncementsByChain(scanner: Scanner, announcements: Iterable<ChainAnnouncement>): ChainMatch[] {
+  const seen = new Set<string>();
+  const matches: ChainMatch[] = [];
+
+  for (const announcement of announcements) {
+    const match = scanAnnouncement(scanner, announcement);
+
+    if (match === null || match.chainId === undefined) {
+      continue;
+    }
+
+    const key = deduplicationKey(match.chainId, match.stealthAddress);
+
+    if (!seen.has(key)) {
+      seen.add(key);
+      matches.push(match as ChainMatch);
+    }
+  }
+
+  return matches;
+}
+
 /** Either the 128-byte keygen seed, or `spending_sk` and the 96-byte tracking key, as bytes or hex. */
 export type ReceiverKeys =
   | { seed: Uint8Array | string }
@@ -24,6 +66,7 @@ export type Receiver = {
   readonly publicMetaAddressHex: Hex;
   readonly closed: boolean;
   scan(announcements: Iterable<AnnouncementFields>): Match[];
+  scanByChain(announcements: Iterable<ChainAnnouncement>): ChainMatch[];
   scanOne(announcement: AnnouncementFields): Match | null;
   /** The one-time private key for a match. Checked against the stealth address before it is returned. */
   deriveStealthKey(match: Match): Uint8Array;
@@ -106,6 +149,7 @@ export function createReceiver(keys: ReceiverKeys, suite: HybridSuite = SCHEME_3
       return closed;
     },
     scan: (announcements) => scanAnnouncements(live(), announcements),
+    scanByChain: (announcements) => scanAnnouncementsByChain(live(), announcements),
     scanOne: (announcement) => scanAnnouncement(live(), announcement),
     deriveStealthKey: (match) => {
       live();
