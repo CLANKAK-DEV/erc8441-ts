@@ -21,6 +21,10 @@ Dependencies: `@noble/curves`, `@noble/hashes`, `@noble/post-quantum`, and `@scu
 
 Every export with its signature, errors and scheme: [docs/API.md](docs/API.md).
 
+Invalid keys, lengths, view tags, derivation indices and suite IDs: [docs/INVALID-INPUT.md](docs/INVALID-INPUT.md).
+
+Upgrade notes for 0.3.0: [docs/RELEASE-0.3.0.md](docs/RELEASE-0.3.0.md).
+
 What scheme 3 protects against a quantum attacker, and what it does not: [docs/PQ-STATUS.md](docs/PQ-STATUS.md).
 
 Every scheme 3 component scored against the 160-bit long-term security level (classical and quantum bits, verdict and mitigation per row): [docs/SECURITY-LEVEL-160.md](docs/SECURITY-LEVEL-160.md). Short status: [docs/SCHEME3-160.md](docs/SCHEME3-160.md). EIP-8141 frame helpers default to the 160-bit leanSPHINCS set (`DEFAULT_PQ_FRAME_SCHEME = 'leansphincs-160'`) and add ML-DSA-65; ML-DSA-44 and the 144-bit leanSPHINCS set need `{ allowBelow160: true }`.
@@ -278,7 +282,7 @@ npm test
 
 Also available: `npm run typecheck`, `npm run lint`, and `npm run build`.
 
-No network and no secrets. The suite is 407 tests across 36 files. Each file maps to the vectors it runs:
+No network and no secrets. The suite is 556 passed and 1 skipped across 41 files. Each file maps to the vectors it runs:
 
 | Test file | Vectors |
 | --- | --- |
@@ -321,8 +325,10 @@ No network and no secrets. The suite is 407 tests across 36 files. Each file map
 | `tests/leansphincs-40-profile.test.ts` | none in `tests/vectors/`. The opt-in 40-byte leanSPHINCS profile and variable-length claims (EIPs PRs 12930, 12931, 12932) |
 | `tests/verifier-pin.test.ts` | none in `tests/vectors/`. Verifier pinning by address, code hash and parameter set against mocked RPC answers, with ML-DSA-44 known answers generated in the test |
 | `tests/estimates.test.ts` | none in `tests/vectors/`. The cited leanSPHINCS gas floors, the EIP-7976 check and the recomputed totals |
+| `tests/invalid-input.test.ts` | `invalid-input.json`: 74 deterministic negative vectors for malformed keys, wrong lengths, invalid view tags, out-of-range derivation indices and invalid suite IDs |
+| `tests/key-validation.test.ts` | `section-2.json` V3-01 seed: meta-address, scanner and spend paths reject bad tags, points off the curve, a failing encapsulation key, and wrong lengths |
 
-`tests/vectors/` holds copies. `section-*.json` come from `ethereum/ERCs` `assets/erc-8441/vectors` (CC0). `ml-kem-768-acvp.json` is the subset of NIST ACVP-Server data vendored by the Rust reference's `vectors/tier1`. `retired-suite.json` pins a deterministic late schemeId 3 payment. `stale-meta.json` pins a payment to a rotated-away meta-address. `poisoning.json` pins EIP-7702 code cases for the two delegates from the Ethereum Magicians report. `erc8543-backup.json` copies the ERC-8543 test cases from `ethereum/ERCs` PR 2313 (CC0) and adds this package's scheme 3 outputs for the same seed.
+`tests/vectors/` holds copies. `section-*.json` come from `ethereum/ERCs` `assets/erc-8441/vectors` (CC0). `invalid-input.json` is generated from V3-09 and known-answer KA-A0. `ml-kem-768-acvp.json` is the subset of NIST ACVP-Server data vendored by the Rust reference's `vectors/tier1`. `retired-suite.json` pins a deterministic late schemeId 3 payment. `stale-meta.json` pins a payment to a rotated-away meta-address. `poisoning.json` pins EIP-7702 code cases for the two delegates from the Ethereum Magicians report. `erc8543-backup.json` copies the ERC-8543 test cases from `ethereum/ERCs` PR 2313 (CC0) and adds this package's scheme 3 outputs for the same seed.
 
 ## KEM agility
 
@@ -490,7 +496,7 @@ This report is for the standalone package in this repository. It is an independe
 | Differential fuzz (`tests/differential.test.ts`) | 1000 runs at seed 20261206, 0 disagreements |
 | EIP-7702 poisoning vectors (`tests/vectors/poisoning.json`) | 8 of 8 |
 | LeanSPHINCS spend estimates (`tests/estimates.test.ts`) | pins qu0b's 4,660 B ~ 322k and 7,740 B ~ 520k floors, the EIP-7976 check, and the recomputed totals |
-| Full unit suite | 407 tests pass, 0 failures |
+| Full unit suite | 556 passed, 1 skipped, 0 failures |
 
 How to reproduce:
 

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+Added (invalid-input tables, 19 December 2026)
+- `docs/INVALID-INPUT.md` and `tests/vectors/invalid-input.json`: 74 deterministic negative vectors for malformed keys, wrong lengths, invalid view tags, out-of-range derivation indices and invalid suite IDs. Regenerated with `npm run invalid-input`. `tests/invalid-input.test.ts` replays every row.
+- Changed: `encodeAnnounceFor`, `nativeTransferMetadata` and `erc20TransferMetadata` throw `invalid-length` when the view tag is not an integer from 0 to 255. `Uint8Array.of` used to wrap 256 to 0.
+- Changed: `deriveKeygenSeed` and `deriveKeys` throw `invalid-length` for an index that is not a non-negative safe integer, and `deriveKeygenSeed` throws `invalid-suite` for a `schemeId` that is not a non-negative safe integer. Those calls used to throw `invalid-hex` or a `RangeError`.
+- Changed: `encodeRegisterKeys` and `encodeStealthMetaAddressOf` throw `invalid-suite` for a `schemeId` that is not a non-negative safe integer.
+
 Not listed until now (merged PRs from 8 to 17 December 2026 that changed behaviour or public docs, collected for T4)
 
 Changed

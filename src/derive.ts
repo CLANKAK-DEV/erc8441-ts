@@ -13,6 +13,13 @@ const DS_KEYGEN = 'pq-stealth/keygen/v1';
 export { SCHEME_NAME } from './suite.ts';
 const MAX_ATTEMPTS = 1024;
 
+/** `schemeId` and the keygen index are encoded as 8-byte big-endian integers. */
+function assertSafeIndex(value: number, label: string): void {
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw new StealthError('invalid-length', `${label} must be a non-negative safe integer`);
+  }
+}
+
 /**
  * `HKDF-SHA256(ikm = master, salt = absent, info = DS || u64be(schemeId) || u64be(|name|) || name ||
  * u64be(j), L = length)`. Absent salt means HashLen zero bytes (RFC 5869). The result is a 128-byte
@@ -27,6 +34,12 @@ export function deriveKeygenSeed(
   length: number,
 ): Uint8Array {
   assertLength(master, SCALAR_LENGTH, 'keygen master');
+
+  if (!Number.isSafeInteger(schemeId) || schemeId < 0) {
+    throw new StealthError('invalid-suite', 'schemeId must be a non-negative safe integer');
+  }
+
+  assertSafeIndex(index, 'keygen index');
 
   if (length < 1 || length > 255 * 32) {
     throw new StealthError('invalid-length', 'length must be 1 to 8160 bytes');
@@ -53,6 +66,12 @@ export function deriveKeys(
   startIndex: number = 0,
   suite: HybridSuite = SCHEME_3,
 ): KeyGenOutput & { keygenIndex: number } {
+  assertSafeIndex(startIndex, 'startIndex');
+
+  if (!Number.isSafeInteger(startIndex + MAX_ATTEMPTS - 1)) {
+    throw new StealthError('invalid-length', 'startIndex must leave room for 1024 attempts inside the safe integer range');
+  }
+
   for (let keygenIndex = startIndex; keygenIndex < startIndex + MAX_ATTEMPTS; keygenIndex++) {
     const seed = deriveKeygenSeed(master, suite.schemeId, suite.name, keygenIndex, suite.keygenSeedLength);
 

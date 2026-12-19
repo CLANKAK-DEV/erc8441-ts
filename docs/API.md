@@ -174,6 +174,43 @@ type KeyGenOutput = {
 - Throws: nothing, it is a type.
 - Scheme: 3
 
+### `encodeTrackingKey`
+
+Serialize a scheme 3 tracking key as exactly 96 bytes: `viewing_ec(32) || d(32) || z(32)` (ERC-8441 section 2.1).
+
+```ts
+function encodeTrackingKey(parts: TrackingKey): Uint8Array;
+```
+
+- Throws: `invalid-length`, `invalid-scalar`.
+- Scheme: 3
+
+### `decodeTrackingKey`
+
+Parse a 96-byte scheme 3 tracking key into `{ viewingKey, d, z }` (`viewing_ec || d || z`, ERC-8441 section 2.1).
+
+```ts
+function decodeTrackingKey(trackingKey: Uint8Array): TrackingKey;
+```
+
+- Throws: `invalid-length`, `invalid-scalar`.
+- Scheme: 3
+
+### `TrackingKey`
+
+Decoded 96-byte scheme 3 tracking key: `viewing_ec(32) || d(32) || z(32)`.
+
+```ts
+type TrackingKey = {
+    viewingKey: Uint8Array;
+    d: Uint8Array;
+    z: Uint8Array;
+};
+```
+
+- Throws: nothing, it is a type.
+- Scheme: 3
+
 ## KEM
 
 ### `isValidEncapsulationKey`
@@ -576,6 +613,17 @@ function createScanner(trackingKey: Uint8Array, spendingPublicKey: Uint8Array, s
 - Throws: `invalid-length`, `invalid-scalar`, `invalid-point`.
 - Scheme: 3
 
+### `normalizeChainId`
+
+A `chainId` as a bigint, or `null` when it is not a uint256: NaN, Infinity, a fraction, a negative or an unsafe integer number, or a bigint outside 0 to 2^256 - 1.
+
+```ts
+function normalizeChainId(value: unknown): bigint | null;
+```
+
+- Throws: nothing.
+- Scheme: none
+
 ### `normalizeSchemeId`
 
 A `schemeId` as a bigint, or `null` when it is not a uint256: NaN, Infinity, a fraction, a negative or an unsafe integer number, or a bigint outside 0 to 2^256 - 1. Values that come from JSON can be any of these, so scanning treats them as a skip instead of letting `BigInt()` throw.
@@ -616,6 +664,7 @@ One announcement as the scanners take it.
 ```ts
 type AnnouncementFields = {
     schemeId?: number | bigint;
+    chainId?: number | bigint;
     caller?: string | Uint8Array;
     stealthAddress: string | Uint8Array;
     ephemeralPubKey: Uint8Array;
@@ -632,6 +681,7 @@ A payment the scanner found. `sharedSecret` is secret.
 
 ```ts
 type Match = {
+    chainId?: bigint;
     stealthAddress: Hex;
     sharedSecret: Uint8Array;
 };
@@ -681,6 +731,7 @@ type Receiver = {
     readonly publicMetaAddressHex: Hex;
     readonly closed: boolean;
     scan(announcements: Iterable<AnnouncementFields>): Match[];
+    scanByChain(announcements: Iterable<ChainAnnouncement>): ChainMatch[];
     scanOne(announcement: AnnouncementFields): Match | null;
     deriveStealthKey(match: Match): Uint8Array;
     close(): void;
@@ -700,6 +751,54 @@ type ReceiverKeys = {
 } | {
     spendingKey: Uint8Array | string;
     trackingKey: Uint8Array | string;
+};
+```
+
+- Throws: nothing, it is a type.
+- Scheme: 3
+
+### `deduplicationKey`
+
+Canonical per-chain deduplication key `${chainId}:${stealthAddress.toLowerCase()}` (ERC-8441 section 2.5).
+
+```ts
+function deduplicationKey(chainId: bigint, stealthAddress: Hex): string;
+```
+
+- Throws: nothing.
+- Scheme: 3
+
+### `scanAnnouncementsByChain`
+
+Scan announcements across multiple chains, deduplicating matches by `(chainId, stealthAddress)` (ERC-8441 section 2.5).
+
+```ts
+function scanAnnouncementsByChain(scanner: Scanner, announcements: Iterable<ChainAnnouncement>): ChainMatch[];
+```
+
+- Throws: nothing.
+- Scheme: 3
+
+### `ChainAnnouncement`
+
+An announcement tagged with the chain ID where it was observed (ERC-8441 section 2.5).
+
+```ts
+type ChainAnnouncement = AnnouncementFields & {
+    chainId: number | bigint;
+};
+```
+
+- Throws: nothing, it is a type.
+- Scheme: 3
+
+### `ChainMatch`
+
+A match tagged with its normalized chain ID, deduplicated per `(chainId, stealthAddress)`.
+
+```ts
+type ChainMatch = Match & {
+    chainId: bigint;
 };
 ```
 
@@ -955,7 +1054,7 @@ function encodeAnnounce(call: AnnouncementCall): Hex;
 
 ### `encodeAnnounceFor`
 
-Calldata for `announce` built from what `generateStealthAddress` returned, so the address, the `epk || ct` and the view tag cannot be mixed up. `tokenMetadata` is the optional ERC-5564 part that follows the view tag, for example `nativeTransferMetadata(generated.viewTag, amount).slice(1)`.
+Calldata for `announce` built from what `generateStealthAddress` returned, so the address, the `epk || ct` and the view tag cannot be mixed up. `tokenMetadata` is the optional ERC-5564 part that follows the view tag, for example `nativeTransferMetadata(generated.viewTag, amount).slice(1)`. `generated.viewTag` must be an integer from 0 to 255.
 
 ```ts
 function encodeAnnounceFor(generated: GeneratedStealthAddress, tokenMetadata?: Uint8Array, schemeId?: number): Hex;
@@ -972,7 +1071,7 @@ Calldata for `registerKeys(uint256 schemeId, bytes stealthMetaAddress)`. A value
 function encodeRegisterKeys(metaAddress: Uint8Array, schemeId?: number): Hex;
 ```
 
-- Throws: `invalid-hex`, `invalid-point`, `invalid-meta-address`, `invalid-encapsulation-key`. `RangeError` for a number that is not an integer.
+- Throws: `invalid-suite`, `invalid-hex`, `invalid-point`, `invalid-meta-address`, `invalid-encapsulation-key`.
 - Scheme: 1 and 3
 
 ### `encodeStealthMetaAddressOf`
@@ -983,12 +1082,12 @@ Calldata for `stealthMetaAddressOf(address registrant, uint256 schemeId)`.
 function encodeStealthMetaAddressOf(registrant: string | Uint8Array, schemeId?: number): Hex;
 ```
 
-- Throws: `invalid-length`, `invalid-hex`. `RangeError` for a number that is not an integer.
+- Throws: `invalid-suite`, `invalid-length`, `invalid-hex`.
 - Scheme: 1 and 3
 
 ### `erc20TransferMetadata`
 
-ERC-5564 metadata for an ERC-20 payment: view tag, `transfer` selector, token, amount.
+ERC-5564 metadata for an ERC-20 payment: view tag, `transfer` selector, token, amount. The view tag must be an integer from 0 to 255.
 
 ```ts
 function erc20TransferMetadata(tag: number, token: string | Uint8Array, amount: bigint): Uint8Array;
@@ -999,7 +1098,7 @@ function erc20TransferMetadata(tag: number, token: string | Uint8Array, amount: 
 
 ### `nativeTransferMetadata`
 
-ERC-5564 metadata for a native ETH payment: view tag, `0xeeeeeeee`, `0xEeee...EEeE`, amount.
+ERC-5564 metadata for a native ETH payment: view tag, `0xeeeeeeee`, `0xEeee...EEeE`, amount. The view tag must be an integer from 0 to 255.
 
 ```ts
 function nativeTransferMetadata(tag: number, amountWei: bigint): Uint8Array;
@@ -1063,7 +1162,7 @@ type AnnouncementLog = {
 function deriveKeygenSeed(master: Uint8Array, schemeId: number, schemeName: string, index: number, length: number): Uint8Array;
 ```
 
-- Throws: `invalid-length`, `invalid-hex`. `RangeError` for a number that is not an integer.
+- Throws: `invalid-length`, `invalid-suite`.
 - Scheme: 3
 
 ### `deriveKeys`
@@ -1076,7 +1175,7 @@ function deriveKeys(master: Uint8Array, startIndex?: number, suite?: HybridSuite
 };
 ```
 
-- Throws: `invalid-length`, `invalid-hex`, `invalid-key`. `RangeError` for a number that is not an integer.
+- Throws: `invalid-length`, `invalid-key`.
 - Scheme: 3
 
 ## Backup and the ERC-8543 recovery registry
