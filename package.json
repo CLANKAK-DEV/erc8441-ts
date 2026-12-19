@@ -1,6 +1,6 @@
 {
   "name": "erc8441-ts",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "author": "Sirius (@siriusthemaster)",
   "description": "Independent TypeScript implementation of ERC-8441 scheme 3: hybrid ML-KEM-768 and secp256k1 stealth addresses, plus ERC-5564 and ERC-6538 calldata helpers",
