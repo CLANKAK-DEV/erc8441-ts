@@ -955,7 +955,7 @@ function encodeAnnounce(call: AnnouncementCall): Hex;
 
 ### `encodeAnnounceFor`
 
-Calldata for `announce` built from what `generateStealthAddress` returned, so the address, the `epk || ct` and the view tag cannot be mixed up. `tokenMetadata` is the optional ERC-5564 part that follows the view tag, for example `nativeTransferMetadata(generated.viewTag, amount).slice(1)`.
+Calldata for `announce` built from what `generateStealthAddress` returned, so the address, the `epk || ct` and the view tag cannot be mixed up. `tokenMetadata` is the optional ERC-5564 part that follows the view tag, for example `nativeTransferMetadata(generated.viewTag, amount).slice(1)`. `generated.viewTag` must be an integer from 0 to 255.
 
 ```ts
 function encodeAnnounceFor(generated: GeneratedStealthAddress, tokenMetadata?: Uint8Array, schemeId?: number): Hex;
@@ -972,7 +972,7 @@ Calldata for `registerKeys(uint256 schemeId, bytes stealthMetaAddress)`. A value
 function encodeRegisterKeys(metaAddress: Uint8Array, schemeId?: number): Hex;
 ```
 
-- Throws: `invalid-hex`, `invalid-point`, `invalid-meta-address`, `invalid-encapsulation-key`. `RangeError` for a number that is not an integer.
+- Throws: `invalid-suite`, `invalid-hex`, `invalid-point`, `invalid-meta-address`, `invalid-encapsulation-key`.
 - Scheme: 1 and 3
 
 ### `encodeStealthMetaAddressOf`
@@ -983,12 +983,12 @@ Calldata for `stealthMetaAddressOf(address registrant, uint256 schemeId)`.
 function encodeStealthMetaAddressOf(registrant: string | Uint8Array, schemeId?: number): Hex;
 ```
 
-- Throws: `invalid-length`, `invalid-hex`. `RangeError` for a number that is not an integer.
+- Throws: `invalid-suite`, `invalid-length`, `invalid-hex`.
 - Scheme: 1 and 3
 
 ### `erc20TransferMetadata`
 
-ERC-5564 metadata for an ERC-20 payment: view tag, `transfer` selector, token, amount.
+ERC-5564 metadata for an ERC-20 payment: view tag, `transfer` selector, token, amount. The view tag must be an integer from 0 to 255.
 
 ```ts
 function erc20TransferMetadata(tag: number, token: string | Uint8Array, amount: bigint): Uint8Array;
@@ -999,7 +999,7 @@ function erc20TransferMetadata(tag: number, token: string | Uint8Array, amount: 
 
 ### `nativeTransferMetadata`
 
-ERC-5564 metadata for a native ETH payment: view tag, `0xeeeeeeee`, `0xEeee...EEeE`, amount.
+ERC-5564 metadata for a native ETH payment: view tag, `0xeeeeeeee`, `0xEeee...EEeE`, amount. The view tag must be an integer from 0 to 255.
 
 ```ts
 function nativeTransferMetadata(tag: number, amountWei: bigint): Uint8Array;
@@ -1063,7 +1063,7 @@ type AnnouncementLog = {
 function deriveKeygenSeed(master: Uint8Array, schemeId: number, schemeName: string, index: number, length: number): Uint8Array;
 ```
 
-- Throws: `invalid-length`, `invalid-hex`. `RangeError` for a number that is not an integer.
+- Throws: `invalid-length`, `invalid-suite`.
 - Scheme: 3
 
 ### `deriveKeys`
@@ -1076,7 +1076,7 @@ function deriveKeys(master: Uint8Array, startIndex?: number, suite?: HybridSuite
 };
 ```
 
-- Throws: `invalid-length`, `invalid-hex`, `invalid-key`. `RangeError` for a number that is not an integer.
+- Throws: `invalid-length`, `invalid-key`.
 - Scheme: 3
 
 ## Backup and the ERC-8543 recovery registry

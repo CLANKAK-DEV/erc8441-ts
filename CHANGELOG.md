@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+Added (invalid-input tables, 19 December 2026)
+- `docs/INVALID-INPUT.md` and `tests/vectors/invalid-input.json`: 74 deterministic negative vectors for malformed keys, wrong lengths, invalid view tags, out-of-range derivation indices and invalid suite IDs. Regenerated with `npm run invalid-input`. `tests/invalid-input.test.ts` replays every row.
+- Changed: `encodeAnnounceFor`, `nativeTransferMetadata` and `erc20TransferMetadata` throw `invalid-length` when the view tag is not an integer from 0 to 255. `Uint8Array.of` used to wrap 256 to 0.
+- Changed: `deriveKeygenSeed` and `deriveKeys` throw `invalid-length` for an index that is not a non-negative safe integer, and `deriveKeygenSeed` throws `invalid-suite` for a `schemeId` that is not a non-negative safe integer. Those calls used to throw `invalid-hex` or a `RangeError`.
+- Changed: `encodeRegisterKeys` and `encodeStealthMetaAddressOf` throw `invalid-suite` for a `schemeId` that is not a non-negative safe integer.
+
 Fixed (follow-ups from the review of PR 18, 16 December 2026)
 - Changed: `encodeAnnounceFor` throws `invalid-suite` when its `schemeId` argument is not the one the address was generated under (it used to encode an announcement no scanner finds). `generateStealthAddress` now returns that `schemeId`. The field is optional in the type; without it the `ephemeralPubKey` length is checked, also under schemeId 1.
 - `scanLog` copies `metadata` given as a Node `Buffer`; the returned metadata used to share the caller's memory.
