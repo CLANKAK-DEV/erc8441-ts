@@ -43,7 +43,9 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit --pretty false",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "vectors": "node scripts/gen-vectors.mjs",
+    "vectors:check": "node scripts/gen-vectors.mjs --check"
   },
   "engines": {
     "node": "^20.19.0 || ^22.13.0 || >=24"
