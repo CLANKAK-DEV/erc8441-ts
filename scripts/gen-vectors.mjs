@@ -8,8 +8,12 @@
  *                                          its sha256 line matches, and its content equals conformance/generated.json
  *
  * All inputs are fixed: recipient A is the V3-09 seed of the ERC's own Section 2 vectors, everything else is
- * sha256("erc8441-conformance/v1/<label>"), the same labels conformance/generate.ts uses. Imports the
- * TypeScript sources directly, so it needs a Node with type stripping on by default (22.18 or later).
+ * sha256("erc8441-conformance/v1/<label>"), the same labels conformance/generate.ts uses.
+ *
+ * Node floor: it imports the TypeScript sources directly, like `npm run conformance`, so it needs type
+ * stripping on by default: Node 22.18 or later in the 22 line, or 23.6 or later (24 included). Measured:
+ * --check exits 0 on 22.18.0 and 24.0.0 and stops on 20.19.0 and 22.13.0. The package itself keeps its
+ * `engines` range (^20.19.0 || ^22.13.0 || >=24): that range is for `dist/`, not for these scripts.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -18,8 +22,13 @@ import { Buffer } from 'node:buffer';
 import console from 'node:console';
 import process from 'node:process';
 
-import { fromHex, toHex } from '../src/bytes.ts';
-import { computeStealthKey, generateKeys, generateStealthAddress } from '../src/index.ts';
+if (!process.features.typescript) {
+  console.error(`scripts/gen-vectors.mjs needs Node with type stripping on by default (22.18 or later, or 23.6 or later); this is ${process.version}`);
+  process.exit(2);
+}
+
+const { fromHex, toHex } = await import('../src/bytes.ts');
+const { computeStealthKey, generateKeys, generateStealthAddress } = await import('../src/index.ts');
 
 const root = new URL('../', import.meta.url);
 const OUT = new URL('vectors/scheme3-v1.json', root);
