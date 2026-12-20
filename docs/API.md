@@ -2748,6 +2748,132 @@ function resolveProofClaim(data: Uint8Array, sigHash40: Uint8Array): Uint8Array;
 - Throws: `invalid-length`, `invalid-key`.
 - Scheme: none
 
+### `FRAME_TX_TYPE`
+
+EIP-8141 frame transaction type byte (`0x06`).
+
+```ts
+const FRAME_TX_TYPE = 6;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `ATOMIC_BATCH_FLAG`
+
+EIP-8141 atomic batch flag (bit 2, `0x04`), valid with `DEFAULT` and `SENDER` modes.
+
+```ts
+const ATOMIC_BATCH_FLAG = 4;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `ELIDED_FLAG`
+
+EIP-8141 elided proof data flag (bit 6, `0x40`), valid with no mode on wire frames and set only in proof-elided hash preimages (EIPs PR 12882).
+
+```ts
+const ELIDED_FLAG = 64;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `ERC7913_VERIFY_SELECTOR`
+
+ERC-7913 `verify(bytes,bytes32,bytes)` 4-byte selector (`0x024ad318`), which returns a magic value without reverting on invalid signatures.
+
+```ts
+const ERC7913_VERIFY_SELECTOR: `0x${string}`;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `Eip8141FrameMode`
+
+EIP-8141 frame execution modes.
+
+```ts
+type Eip8141FrameMode = 'DEFAULT' | 'VERIFY' | 'SENDER' | 'PROOF';
+```
+
+- Throws: nothing, it is a type.
+- Scheme: none
+
+### `ProofVerifierSemantics`
+
+Semantics descriptor for a contract wired as an EIP-8141 PROOF-frame verifier.
+
+```ts
+type ProofVerifierSemantics = {
+    address: `0x${string}`;
+    revertsOnInvalid: boolean;
+    selector?: `0x${string}`;
+    returnsBoolean?: boolean;
+};
+```
+
+- Throws: nothing, it is a type.
+- Scheme: none
+
+### `validateWireFrameFlags`
+
+Validates EIP-8141 frame flags received on the wire (EIPs PR 12882). Rejects `ELIDED_FLAG (0x40)`, reserved bits (3..5 and 7+), and mode-incompatible flags across all modes.
+
+```ts
+function validateWireFrameFlags(mode: Eip8141FrameMode, flags: number): void;
+```
+
+- Throws: `invalid-abi`.
+- Scheme: none
+
+### `elideProofFrameData`
+
+Elides raw proof bytes for EIP-8141 proof-elided hashing: `key (32) || msg (32) || uint32be(proof.length)` (68 bytes, never embedding raw proof bytes).
+
+```ts
+function elideProofFrameData(key: Uint8Array, msg: Uint8Array, proof: Uint8Array): Uint8Array;
+```
+
+- Throws: `invalid-length`.
+- Scheme: none
+
+### `eip8141ElidedTxPreimage`
+
+Builds the EIP-8141 proof-elided transaction hash preimage `0x06 || rlp(elided)`.
+
+```ts
+function eip8141ElidedTxPreimage(rlpElidedPayload: Uint8Array): Uint8Array;
+```
+
+- Throws: `invalid-abi`.
+- Scheme: none
+
+### `eip8141ElidedSigPreimage`
+
+Builds the domain-separated EIP-8141 proof-elided signature hash preimage `0x06 || 0x00 || rlp(elided)`, structurally disjoint from `eip8141ElidedTxPreimage`.
+
+```ts
+function eip8141ElidedSigPreimage(rlpElidedPayload: Uint8Array): Uint8Array;
+```
+
+- Throws: `invalid-abi`.
+- Scheme: none
+
+### `assertRevertingProofVerifier`
+
+Fail-closed guard for contracts wired into EIP-8141 PROOF frames (Magicians EIP-8141 #215). Blocks raw ERC-7913 (`0x024ad318`), boolean non-reverting verifiers, and any verifier without `revertsOnInvalid: true`.
+
+```ts
+function assertRevertingProofVerifier(verifier: ProofVerifierSemantics): void;
+```
+
+- Throws: `invalid-abi`, `unpinned-verifier`.
+- Scheme: none
+
 ### `parsePqFrameProof`
 
 Splits a proof of either scheme into `pk` and `sig`; throws on any other length.

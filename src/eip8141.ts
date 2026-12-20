@@ -373,3 +373,143 @@ export function resolveProofClaim(data: Uint8Array, sigHash40: Uint8Array): Uint
 
   return data.slice(0, end);
 }
+
+/* ------------------------------------------------------------------ Proof-elided hashes & fail-closed verifier guard
+ *
+ * ethereum/EIPs PR 12882 (soispoke, merged 2026-12-19): proof-elided transaction and signature hash preimage
+ * (`ELIDED_FLAG = 0x40`, eliding proof bytes to `claim || uint32be(len(proof))`, rejecting `ELIDED_FLAG` on
+ * incoming wire frames) + Ethereum Magicians EIP-8141 #215 (ernestognw & bernalli): fail-closed PROOF-frame
+ * verifier guard blocking raw ERC-7913 (`0x024ad318`) and boolean non-reverting verifiers.
+ */
+
+/** EIP-8141 frame transaction type byte (`0x06`). */
+export const FRAME_TX_TYPE = 0x06;
+/** EIP-8141 atomic batch flag (bit 2, `0x04`); valid with `DEFAULT` and `SENDER` modes. */
+export const ATOMIC_BATCH_FLAG = 0x04;
+/** EIP-8141 elided proof data flag (bit 6, `0x40`); valid with no mode on wire frames, set only in elided preimages. */
+export const ELIDED_FLAG = 0x40;
+/** ERC-7913 `verify(bytes,bytes32,bytes)` 4-byte selector; returns a magic value without reverting on invalid proofs. */
+export const ERC7913_VERIFY_SELECTOR: `0x${string}` = '0x024ad318';
+
+/** EIP-8141 frame execution modes. */
+export type Eip8141FrameMode = 'DEFAULT' | 'VERIFY' | 'SENDER' | 'PROOF';
+
+/** Semantics descriptor for a contract wired as an EIP-8141 PROOF-frame verifier. */
+export type ProofVerifierSemantics = {
+  address: `0x${string}`;
+  /** Must be true: EIP-8141 PROOF frames treat any non-reverting call as a valid proof. */
+  revertsOnInvalid: boolean;
+  /** Optional 4-byte function selector if the verifier is called via ABI dispatch. */
+  selector?: `0x${string}`;
+  /** True when the verifier signals failure by returning `false` instead of reverting. */
+  returnsBoolean?: boolean;
+};
+
+const VALID_WIRE_FLAG_MASK: Readonly<Record<Eip8141FrameMode, number>> = Object.freeze({
+  DEFAULT: 0x07, // bits 0-1 (approval scope) | bit 2 (ATOMIC_BATCH_FLAG)
+  VERIFY: 0x03, // bits 0-1 (approval scope)
+  SENDER: 0x07, // bits 0-1 (approval scope) | bit 2 (ATOMIC_BATCH_FLAG)
+  PROOF: 0x00, // no flags valid on wire PROOF frames
+});
+
+/**
+ * Validates EIP-8141 frame flags received on the wire (EIPs PR 12882).
+ * Rejects `ELIDED_FLAG (0x40)`, reserved bits (3..5 and 7+), and mode-incompatible flags across all modes.
+ */
+export function validateWireFrameFlags(mode: Eip8141FrameMode, flags: number): void {
+  if (!Object.prototype.hasOwnProperty.call(VALID_WIRE_FLAG_MASK, mode)) {
+    throw new StealthError('invalid-abi', `unknown EIP-8141 frame mode: ${String(mode)}`);
+  }
+  if (!Number.isInteger(flags) || flags < 0 || flags > 0xff) {
+    throw new StealthError('invalid-abi', `wire frame flags must be an integer in 0..255, got ${String(flags)}`);
+  }
+  if ((flags & ELIDED_FLAG) !== 0) {
+    throw new StealthError('invalid-abi', 'ELIDED_FLAG (0x40) is forbidden on incoming wire frames');
+  }
+  if ((flags & 0xb8) !== 0) {
+    throw new StealthError('invalid-abi', `reserved EIP-8141 frame flag bits set: 0x${flags.toString(16)}`);
+  }
+  const allowed = VALID_WIRE_FLAG_MASK[mode];
+  if ((flags & ~allowed) !== 0) {
+    throw new StealthError('invalid-abi', `frame flags 0x${flags.toString(16)} are not valid for mode ${mode}`);
+  }
+}
+
+/**
+ * Elides raw proof bytes for EIP-8141 proof-elided hashing: `key (32) || msg (32) || uint32be(proof.length)`.
+ * Always outputs 68 bytes and never embeds raw proof bytes, so same-length proof substitutions preserve the digest
+ * while any length change alters the trailing 4-byte length commitment.
+ */
+export function elideProofFrameData(key: Uint8Array, msg: Uint8Array, proof: Uint8Array): Uint8Array {
+  assertLength(key, 32, 'claim key');
+  assertLength(msg, 32, 'msg');
+  if (!(proof instanceof Uint8Array)) {
+    throw new StealthError('invalid-length', 'proof must be bytes');
+  }
+  if (proof.length > 0xffffffff) {
+    throw new StealthError('invalid-length', `proof length exceeds uint32 max: ${proof.length}`);
+  }
+
+  const lenBe = new Uint8Array(4);
+  const view = new DataView(lenBe.buffer);
+  view.setUint32(0, proof.length, false);
+
+  return concatBytes(key, msg, lenBe);
+}
+
+function assertRlpListPayload(rlpElidedPayload: Uint8Array): void {
+  if (!(rlpElidedPayload instanceof Uint8Array) || rlpElidedPayload.length === 0) {
+    throw new StealthError('invalid-abi', 'RLP elided payload must be non-empty bytes');
+  }
+  if (rlpElidedPayload[0]! < 0xc0) {
+    throw new StealthError('invalid-abi', `RLP elided payload must start with a list prefix (>= 0xc0), got 0x${rlpElidedPayload[0]!.toString(16)}`);
+  }
+}
+
+/**
+ * Builds the EIP-8141 proof-elided transaction hash preimage: `0x06 || rlp(elided)`.
+ * Structurally disjoint from `eip8141ElidedSigPreimage` (`0x06 || 0x00 || rlp(elided)`) because every valid RLP
+ * list begins with a byte >= 0xc0 and never 0x00.
+ */
+export function eip8141ElidedTxPreimage(rlpElidedPayload: Uint8Array): Uint8Array {
+  assertRlpListPayload(rlpElidedPayload);
+  return concatBytes(Uint8Array.of(FRAME_TX_TYPE), rlpElidedPayload);
+}
+
+/**
+ * Builds the domain-separated EIP-8141 proof-elided signature hash preimage: `0x06 || 0x00 || rlp(elided)`.
+ * The 0x00 domain separator cannot collide with the first byte of an RLP list (>= 0xc0) in `eip8141ElidedTxPreimage`.
+ */
+export function eip8141ElidedSigPreimage(rlpElidedPayload: Uint8Array): Uint8Array {
+  assertRlpListPayload(rlpElidedPayload);
+  return concatBytes(Uint8Array.of(FRAME_TX_TYPE, 0x00), rlpElidedPayload);
+}
+
+/**
+ * Fail-closed guard for contracts wired into EIP-8141 PROOF frames (Magicians EIP-8141 #215).
+ * PROOF frames treat any non-reverting execution as a valid proof, so raw ERC-7913 (`0x024ad318`) or boolean
+ * verifiers fail open on invalid signatures and must be wrapped in a reverting adapter.
+ */
+export function assertRevertingProofVerifier(verifier: ProofVerifierSemantics): void {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(verifier.address)) {
+    throw new StealthError('invalid-abi', `invalid PROOF verifier address: ${String(verifier.address)}`);
+  }
+  if (verifier.selector !== undefined && verifier.selector.toLowerCase() === ERC7913_VERIFY_SELECTOR) {
+    throw new StealthError(
+      'unpinned-verifier',
+      `raw ERC-7913 verifier (${ERC7913_VERIFY_SELECTOR}) at ${verifier.address} does not revert on invalid signatures; wrap it in a reverting PROOF-frame adapter`,
+    );
+  }
+  if (verifier.returnsBoolean === true) {
+    throw new StealthError(
+      'unpinned-verifier',
+      `boolean non-reverting verifier at ${verifier.address} fails open in EIP-8141 PROOF frames; wrap it in a reverting adapter`,
+    );
+  }
+  if (verifier.revertsOnInvalid !== true) {
+    throw new StealthError(
+      'unpinned-verifier',
+      `PROOF verifier at ${verifier.address} must revert on invalid proofs (revertsOnInvalid must be true)`,
+    );
+  }
+}

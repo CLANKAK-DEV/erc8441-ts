@@ -199,8 +199,26 @@ export {
   MLDSA65_SIG_LENGTH,
   mldsa65VerifierModel,
   signMldsa65Frame,
+  FRAME_TX_TYPE,
+  ATOMIC_BATCH_FLAG,
+  ELIDED_FLAG,
+  ERC7913_VERIFY_SELECTOR,
+  validateWireFrameFlags,
+  elideProofFrameData,
+  eip8141ElidedTxPreimage,
+  eip8141ElidedSigPreimage,
+  assertRevertingProofVerifier,
 } from './eip8141.ts';
-export type { LeanSphincs40Profile, LeanSphincsScheme, Mldsa44FrameProof, PqFrameOptions, PqFrameProof, PqFrameScheme } from './eip8141.ts';
+export type {
+  Eip8141FrameMode,
+  LeanSphincs40Profile,
+  LeanSphincsScheme,
+  Mldsa44FrameProof,
+  PqFrameOptions,
+  PqFrameProof,
+  PqFrameScheme,
+  ProofVerifierSemantics,
+} from './eip8141.ts';
 export {
   EMPTY_CODE_HASH,
   PQ_PARAM_SET_IDS,
