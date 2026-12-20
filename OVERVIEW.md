@@ -26,6 +26,7 @@ Saved pin verification log: [`docs/pins-check.log`](docs/pins-check.log).
 | `tests/differential.scheme3.test.ts` | Differential scheme 3 | Cross-check against reference vectors |
 | `tests/differential.test.ts` | Differential checks | Cross-check against independent derivations |
 | `tests/eip8141-claimkey.test.ts` | EIP-8141 claim keys | Frame claim-key derivation and separation |
+| `tests/eip8141-elided-hash.test.ts` | EIP-8141 elided hashes | Proof-elided tx/sig preimages, wire flag validation, and fail-closed PROOF verifier guard |
 | `tests/eip8141.test.ts` | EIP-8141 frames | ML-DSA-44 and leanSPHINCS frame signing & encoding |
 | `tests/erc8499-master.test.ts` | ERC-8499 master keys | Master root derivation |
 | `tests/erc8499-subroots.test.ts` | ERC-8499 subroots | Hierarchical subroot separation |

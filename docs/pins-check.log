@@ -23,5 +23,5 @@ ok   dep/@noble/curves: range=^2.5.0 lock=2.5.0 integrity=true
 ok   dep/@noble/hashes: range=^2.5.0 lock=2.5.0 integrity=true
 ok   dep/@noble/post-quantum: range=0.8.0 lock=0.8.0 integrity=true
 ok   dep/@scure/bip39: range=^2.4.0 lock=2.4.0 integrity=true
-ok   overview-test-coverage: 44 test files indexed (missing: 0)
+ok   overview-test-coverage: 45 test files indexed (missing: 0)
 verify-pins: OK (22/22 checks passed)
