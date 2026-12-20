@@ -3,8 +3,8 @@ export { hybridCombine } from './combiner.ts';
 export type { CombinerInput } from './combiner.ts';
 export { StealthError } from './errors.ts';
 export type { StealthErrorCode } from './errors.ts';
-export { generateKeys, generateRandomKeys } from './keys.ts';
-export type { KeyGenOutput } from './keys.ts';
+export { decodeTrackingKey, encodeTrackingKey, generateKeys, generateRandomKeys } from './keys.ts';
+export type { KeyGenOutput, TrackingKey } from './keys.ts';
 export { isValidEncapsulationKey, ML_KEM_1024, ML_KEM_768 } from './kem.ts';
 export type { Kem } from './kem.ts';
 export { defineSuite, registeredSuites, registerSuite, SCHEME_3, suiteFor } from './suite.ts';
@@ -16,10 +16,10 @@ export { generateStealthAddress } from './sender.ts';
 export type { GeneratedStealthAddress, TestRandomness } from './sender.ts';
 export { deriveStealthAddress, deriveStealthKey } from './stealth.ts';
 export { checkStealthAddress, computeStealthKey, spendKey, stealthKeyFor } from './methods.ts';
-export { bindScanner, createScanner, normalizeSchemeId, scanAnnouncement, scanAnnouncements } from './scanner.ts';
+export { bindScanner, createScanner, normalizeChainId, normalizeSchemeId, scanAnnouncement, scanAnnouncements } from './scanner.ts';
 export type { AnnouncementFields, Match, Scanner } from './scanner.ts';
-export { createReceiver } from './receiver.ts';
-export type { Receiver, ReceiverKeys } from './receiver.ts';
+export { createReceiver, deduplicationKey, scanAnnouncementsByChain } from './receiver.ts';
+export type { ChainAnnouncement, ChainMatch, Receiver, ReceiverKeys } from './receiver.ts';
 export { CLASSICAL_SCHEME_ID, confirmedHead, createScannerSet, scanLog, scanWithCursors, selectSuite } from './selection.ts';
 export type {
   ClassicalChoice,

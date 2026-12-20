@@ -67,6 +67,9 @@ Prefer the new `encodeAnnounceFor(payment, tokenMetadata?, schemeId?)`. It takes
 - `scanAnnouncement`, `scanLog` and `scanWithCursors` skip an announcement whose `schemeId` is NaN, Infinity or a fraction. 0.2.0 threw a `RangeError`, so one bad record stopped a scan.
 - `deriveStealthKey` returns `null` when the key would be zero. 0.2.0 returned 32 zero bytes.
 - `scanLog` copies `metadata` passed as a Node `Buffer`. In 0.2.0 the result shared the caller's memory.
+- `encodeAnnounceFor`, `nativeTransferMetadata` and `erc20TransferMetadata` throw `invalid-length` when the view tag is not an integer from 0 to 255. 0.2.0 wrapped 256 to 0 through `Uint8Array.of`.
+- `deriveKeygenSeed` and `deriveKeys` throw `invalid-length` for a keygen index that is not a non-negative safe integer, and `deriveKeygenSeed` throws `invalid-suite` for a bad `schemeId`. 0.2.0 threw `invalid-hex` or a `RangeError`.
+- `encodeRegisterKeys` and `encodeStealthMetaAddressOf` throw `invalid-suite` for a `schemeId` that is not a non-negative safe integer.
 
 ### 4. Types
 
@@ -135,7 +138,15 @@ Steps marked OWNER ONLY are for Sirius. No script or agent runs them.
    npm run typecheck && npm run lint && npm test && npm run conformance
    ```
 
-3. OWNER ONLY. In one commit, set the version to 0.3.0 and rename the `Unreleased` heading in `CHANGELOG.md`:
+3. Version bump check (OWNER ONLY to apply). `package.json` and `CITATION.cff` stay at 0.2.0 on this branch. Confirm:
+
+   ```shell
+   node -p "require('./package.json').version"
+   grep -E '^## ' CHANGELOG.md
+   grep '^version:' CITATION.cff
+   ```
+
+   The next published version is 0.3.0 because some 0.2.0 calls now throw. OWNER ONLY. In one commit, set the version to 0.3.0 and rename the `Unreleased` heading in `CHANGELOG.md`:
 
    ```shell
    npm version 0.3.0 --no-git-tag-version

@@ -2,7 +2,7 @@
 
 Step-by-step vectors for ERC-8441 schemeId 3, ERC-5564 schemeId 1 and a **draft** ML-KEM-1024 suite. Every intermediate value of keygen, send, scan and the one-time key is recorded as one step, so a Lean model (or any other formal or independent implementation) can be checked against this implementation value by value instead of only on the final address.
 
-ERC-8441 is by namnc. These vectors are an independent tool from erc8441-ts (SiriusTheMaster) and have had no independent review.
+ERC-8441 is by namnc. These vectors are an independent tool from erc8441-ts (Sirius (@siriusthemaster)) and have had no independent review.
 
 | File | Status | Positive | Negative | Mismatch |
 | --- | --- | --- | --- | --- |

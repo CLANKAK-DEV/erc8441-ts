@@ -41,9 +41,19 @@ export function normalizeSchemeId(value: unknown): bigint | null {
   return null;
 }
 
+/**
+ * A `chainId` as a bigint, or `null` when it is not a uint256: NaN, Infinity, a fraction, a negative
+ * or an unsafe integer number, or a bigint outside 0 to 2^256 - 1.
+ */
+export function normalizeChainId(value: unknown): bigint | null {
+  return normalizeSchemeId(value);
+}
+
 export type AnnouncementFields = {
   /** Only checked when present: anything other than the scanner's `schemeId` (or a value that is not a uint256) is skipped. */
   schemeId?: number | bigint;
+  /** Chain ID where this announcement was observed. When present, deduplication is keyed by `(chainId, stealthAddress)` (ERC-8441 section 2.5). */
+  chainId?: number | bigint;
   /** The `caller` topic of the log, when known. Kept per match so a wallet can see who announced. */
   caller?: string | Uint8Array;
   stealthAddress: string | Uint8Array;
@@ -54,6 +64,8 @@ export type AnnouncementFields = {
 };
 
 export type Match = {
+  /** Present when the matched announcement carried a `chainId`. */
+  chainId?: bigint;
   stealthAddress: Hex;
   /** The hybrid payment secret. Never hand it out together with the one-time key (section 2.6). */
   sharedSecret: Uint8Array;
@@ -136,10 +148,10 @@ export function sharedSecretOf(scanner: Scanner, ephemeralPubKey: Uint8Array): U
 
 /**
  * ERC-8441 section 2.5 for one announcement. Returns the match, or `null` for every skip in
- * section 2.7: wrong scheme, wrong lengths, invalid `epk`, empty metadata, view tag mismatch,
- * failed range check, or an announced address that differs from the derived one.
+ * section 2.7: wrong scheme, invalid chainId, wrong lengths, invalid `epk`, empty metadata, view
+ * tag mismatch, failed range check, or an announced address that differs from the derived one.
  * It reads only `metadata[0]`; later metadata bytes never cause a skip. It never throws for a
- * well-typed announcement: a `schemeId` that is NaN, Infinity or a fraction is a skip.
+ * well-typed announcement: a `schemeId` or `chainId` that is NaN, Infinity or a fraction is a skip.
  *
  * Metadata is unauthenticated. Anyone can copy a pending announcement and change everything after
  * the view tag, so never show an amount from `metadata` as a fact (see {@link scanLog}).
@@ -147,10 +159,22 @@ export function sharedSecretOf(scanner: Scanner, ephemeralPubKey: Uint8Array): U
 export function scanAnnouncement(scanner: Scanner, announcement: AnnouncementFields): Match | null {
   const announced = addressBytes(announcement.stealthAddress);
 
-  const { schemeId } = announcement;
+  const { schemeId, chainId: rawChainId } = announcement;
 
   if (schemeId !== undefined && normalizeSchemeId(schemeId) !== BigInt((scanner.suite ?? SCHEME_3).schemeId)) {
     return null;
+  }
+
+  let chainId: bigint | undefined;
+
+  if (rawChainId !== undefined) {
+    const normalized = normalizeChainId(rawChainId);
+
+    if (normalized === null) {
+      return null;
+    }
+
+    chainId = normalized;
   }
 
   if (announced === null) {
@@ -173,13 +197,16 @@ export function scanAnnouncement(scanner: Scanner, announcement: AnnouncementFie
     return null;
   }
 
-  return { stealthAddress: derived, sharedSecret };
+  return chainId === undefined
+    ? { stealthAddress: derived, sharedSecret }
+    : { chainId, stealthAddress: derived, sharedSecret };
 }
 
 /**
- * Scan many announcements, deduplicating matches by stealth address (replays are permissionless).
- * The first announcement wins and its metadata is not authenticated: use `scanLog` when you need
- * every metadata and caller seen for one address.
+ * Scan many announcements, deduplicating matches by `(chainId, stealthAddress)` when `chainId` is
+ * present, or by `stealthAddress` for single-chain feeds (replays are permissionless, ERC-8441
+ * section 2.5). The first announcement wins and its metadata is not authenticated: use `scanLog`
+ * when you need every metadata and caller seen for one address.
  */
 export function scanAnnouncements(scanner: Scanner, announcements: Iterable<AnnouncementFields>): Match[] {
   const seen = new Set<string>();
@@ -188,8 +215,16 @@ export function scanAnnouncements(scanner: Scanner, announcements: Iterable<Anno
   for (const announcement of announcements) {
     const match = scanAnnouncement(scanner, announcement);
 
-    if (match !== null && !seen.has(match.stealthAddress)) {
-      seen.add(match.stealthAddress);
+    if (match === null) {
+      continue;
+    }
+
+    const key = match.chainId === undefined
+      ? match.stealthAddress.toLowerCase()
+      : `${match.chainId}:${match.stealthAddress.toLowerCase()}`;
+
+    if (!seen.has(key)) {
+      seen.add(key);
       matches.push(match);
     }
   }

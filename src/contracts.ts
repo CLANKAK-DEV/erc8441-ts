@@ -18,6 +18,19 @@ const NATIVE_SELECTOR = new Uint8Array(4).fill(0xee);
 const NATIVE_TOKEN = new Uint8Array(20).fill(0xee);
 const ERC20_TRANSFER_SELECTOR = Uint8Array.of(0xa9, 0x05, 0x9c, 0xbb);
 
+/** A view tag is one byte. `Uint8Array.of` would wrap 256 to 0 and turn NaN into 0. */
+function assertViewTag(tag: number): void {
+  if (!Number.isInteger(tag) || tag < 0 || tag > 255) {
+    throw new StealthError('invalid-length', 'view tag must be an integer from 0 to 255');
+  }
+}
+
+function assertSchemeId(schemeId: number): void {
+  if (!Number.isSafeInteger(schemeId) || schemeId < 0) {
+    throw new StealthError('invalid-suite', 'schemeId must be a non-negative safe integer');
+  }
+}
+
 export type AnnouncementCall = {
   schemeId?: number;
   stealthAddress: string | Uint8Array;
@@ -82,6 +95,8 @@ export function encodeAnnounceFor(
   tokenMetadata: Uint8Array = new Uint8Array(0),
   schemeId: number = SCHEME_ID,
 ): Hex {
+  assertViewTag(generated.viewTag);
+
   if (generated.schemeId !== undefined && generated.schemeId !== schemeId) {
     throw new StealthError('invalid-suite', `the stealth address was generated under schemeId ${generated.schemeId}, not ${schemeId}`);
   }
@@ -105,6 +120,8 @@ export function encodeAnnounceFor(
  * recommends for a schemeId 1 entry once a recipient moves to schemeId 3.
  */
 export function encodeRegisterKeys(metaAddress: Uint8Array, schemeId: number = SCHEME_ID): Hex {
+  assertSchemeId(schemeId);
+
   const suite = suiteFor(schemeId);
 
   if (suite !== undefined && metaAddress.length > 0) {
@@ -116,6 +133,8 @@ export function encodeRegisterKeys(metaAddress: Uint8Array, schemeId: number = S
 
 /** Calldata for `stealthMetaAddressOf(address registrant, uint256 schemeId)`. */
 export function encodeStealthMetaAddressOf(registrant: string | Uint8Array, schemeId: number = SCHEME_ID): Hex {
+  assertSchemeId(schemeId);
+
   return toHex(encodeCall('stealthMetaAddressOf(address,uint256)', [address(registrant), uint256(BigInt(schemeId))]));
 }
 
@@ -136,11 +155,15 @@ export function decodeStealthMetaAddressResult(
 
 /** ERC-5564 metadata for a native ETH payment: view tag, `0xeeeeeeee`, `0xEeee...EEeE`, amount. */
 export function nativeTransferMetadata(tag: number, amountWei: bigint): Uint8Array {
+  assertViewTag(tag);
+
   return concatBytes(Uint8Array.of(tag), NATIVE_SELECTOR, NATIVE_TOKEN, bigIntToBytes(amountWei, 32));
 }
 
 /** ERC-5564 metadata for an ERC-20 payment: view tag, `transfer` selector, token, amount. */
 export function erc20TransferMetadata(tag: number, token: string | Uint8Array, amount: bigint): Uint8Array {
+  assertViewTag(tag);
+
   return concatBytes(Uint8Array.of(tag), ERC20_TRANSFER_SELECTOR, addressBytes20(token), bigIntToBytes(amount, 32));
 }
 
