@@ -45,7 +45,8 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "vectors": "node scripts/gen-vectors.mjs",
-    "vectors:check": "node scripts/gen-vectors.mjs --check"
+    "vectors:check": "node scripts/gen-vectors.mjs --check",
+    "verify:pins": "node scripts/verify-pins.mjs"
   },
   "engines": {
     "node": "^20.19.0 || ^22.13.0 || >=24"
