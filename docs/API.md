@@ -3213,3 +3213,61 @@ type VerifierPin = {
 
 - Throws: nothing, it is a type.
 - Scheme: none
+
+## Strict Verifier Adapter, RPC Inclusion Harness, and TXPARAM Selectors
+
+### `ERC1271_MAGIC_VALUE`
+
+Standard ERC-1271 magic return value `0x1626ba7e`.
+
+### `ERC7913_MAGIC_VALUE`
+
+Standard ERC-7913 magic return value `0x024ad318`.
+
+### `EIP8141_MASTER_TXPARAM_SELECTORS`
+
+Defined `TXPARAM` selectors on EIP-8141 master (excluding `0x08` and `0x10`).
+
+### `EXEC_SPECS_PR4209_EXTRA_TXPARAM_SELECTORS`
+
+Extra `TXPARAM` selectors (`0x08` and `0x10`) present in execution-specs PR 4209 that halt on EIP-8141 master.
+
+### `createStrictVerifierAdapter`
+
+Wraps a raw verifier and throws `StealthError` on `false`, wrong `bytes4`, empty return data, or reverts.
+
+### `checkRpcVsBlockInclusion`
+
+Compares load-balanced RPC acceptance against local client validation and canonical block inclusion.
+
+### `evaluateTxParamSelector`
+
+Evaluates a `TXPARAM` selector against `eip8141-master` or `exec-specs-pr4209`, halting on `0x08` and `0x10` on master.
+
+### `detectTxParamSelectorMismatch`
+
+Detects divergence between EIP-8141 master and execution-specs PR 4209 for a given `TXPARAM` selector.
+
+### `StrictVerifierMode`
+
+Verifier return-value convention: `boolean`, `erc1271`, `erc7913`, or `revert-only`.
+
+### `RawVerifierResult`
+
+Raw outcome returned by an underlying verifier call.
+
+### `StrictVerifierOutcome`
+
+Validated outcome returned by `createStrictVerifierAdapter`.
+
+### `RpcInclusionCheckResult`
+
+Result object produced by `checkRpcVsBlockInclusion`.
+
+### `TxParamSpecProfile`
+
+Target spec profile for `TXPARAM` evaluation: `eip8141-master` or `exec-specs-pr4209`.
+
+### `TxParamEvalResult`
+
+Evaluation result indicating whether a `TXPARAM` selector is defined or halting.

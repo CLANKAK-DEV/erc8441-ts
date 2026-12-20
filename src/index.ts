@@ -226,3 +226,22 @@ export {
   parseVerifierWord,
 } from './verifier-pin.ts';
 export type { PinnedVerifier, VerifierIo, VerifierKat, VerifierPin } from './verifier-pin.ts';
+
+export {
+  ERC1271_MAGIC_VALUE,
+  ERC7913_MAGIC_VALUE,
+  EIP8141_MASTER_TXPARAM_SELECTORS,
+  EXEC_SPECS_PR4209_EXTRA_TXPARAM_SELECTORS,
+  createStrictVerifierAdapter,
+  checkRpcVsBlockInclusion,
+  evaluateTxParamSelector,
+  detectTxParamSelectorMismatch,
+} from './strict-verifier.ts';
+export type {
+  StrictVerifierMode,
+  RawVerifierResult,
+  StrictVerifierOutcome,
+  RpcInclusionCheckResult,
+  TxParamSpecProfile,
+  TxParamEvalResult,
+} from './strict-verifier.ts';
