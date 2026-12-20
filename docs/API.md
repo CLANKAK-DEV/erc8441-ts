@@ -831,7 +831,7 @@ function createScannerSet(scanners: readonly Scanner[]): ScannerSet;
 
 ### `scanLog`
 
-Scan announcements (for example from `decodeAnnouncementLog`) with a scanner set. Each announcement is processed only under the scanner for the `schemeId` it carries (section 2.3).
+Scan announcements (for example from `decodeAnnouncementLog`) with a scanner set. Each announcement is processed only under the scanner for the `schemeId` it carries (section 2.3). Entries are keyed by scheme, `chainId` when the announcement has one, and stealth address, so the same address announced on two chains is two entries.
 
 ```ts
 function scanLog(set: ScannerSet, announcements: Iterable<AnnouncementFields>): LogMatch[];

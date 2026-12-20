@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+Fixed (scanLog, multiple chains)
+- `scanLog` keyed its entries by scheme and stealth address only, so the same announcement seen on two chains with a `chainId` each (ERC-8441 section 2.5) collapsed into one entry: the second chain's payment was dropped and its metadata merged into the first. It now keys by scheme, `chainId` when present, and address, like `scanAnnouncements` and `scanAnnouncementsByChain`. A feed without `chainId` behaves as before. Test: `tests/multichain-dedup.test.ts`, fails on the old code.
+
 ## 0.3.0 (19 December 2026)
 
 Added (invalid-input tables, 19 December 2026)
