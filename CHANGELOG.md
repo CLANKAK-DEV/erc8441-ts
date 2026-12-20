@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.0 (19 December 2026)
+
 Added (invalid-input tables, 19 December 2026)
 - `docs/INVALID-INPUT.md` and `tests/vectors/invalid-input.json`: 74 deterministic negative vectors for malformed keys, wrong lengths, invalid view tags, out-of-range derivation indices and invalid suite IDs. Regenerated with `npm run invalid-input`. `tests/invalid-input.test.ts` replays every row.
 - Changed: `encodeAnnounceFor`, `nativeTransferMetadata` and `erc20TransferMetadata` throw `invalid-length` when the view tag is not an integer from 0 to 255. `Uint8Array.of` used to wrap 256 to 0.
