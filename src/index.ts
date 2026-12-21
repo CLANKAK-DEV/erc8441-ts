@@ -226,3 +226,23 @@ export {
   parseVerifierWord,
 } from './verifier-pin.ts';
 export type { PinnedVerifier, VerifierIo, VerifierKat, VerifierPin } from './verifier-pin.ts';
+
+export {
+  DEFAULT_ACCOUNT,
+  KEY_SLOT,
+  SET_DELEGATE_DATA_LENGTH,
+  SET_DELEGATE_SELECTOR,
+  SET_KEY_MAX_DATA_LENGTH,
+  SET_KEY_MIN_DATA_LENGTH,
+  SET_KEY_SELECTOR,
+  TX_MAX_GAS_LIMIT,
+  TX_MAX_TOTAL_GAS_LIMIT,
+  VOUCH_DATA_LENGTH,
+  VOUCH_SELECTOR,
+  encodeSetDelegateData,
+  encodeSetKeyData,
+  packAccountKeySlots,
+  unpackAccountKeySlots,
+  validateFrameTxGasLimits,
+} from './eip8141.ts';
+export type { FrameGasLimitEntry, FrameTxGasLimitCheck, FrameTxGasLimitInput } from './eip8141.ts';

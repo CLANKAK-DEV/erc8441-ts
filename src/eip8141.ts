@@ -513,3 +513,192 @@ export function assertRevertingProofVerifier(verifier: ProofVerifierSemantics): 
     );
   }
 }
+
+
+/* ------------------------------------------------------------------ Default keyed account & gas caps
+ *
+ * ethereum/EIPs PR 12975 (merged 2026-12-21): delegate to the default code (0xef0101 || DEFAULT_ACCOUNT)
+ * with a verifier and 32..64 byte key packed into 2 or 3 consecutive storage slots starting at KEY_SLOT,
+ * and 1-byte default-code selectors 0x00 (SET_DELEGATE), 0x01 (SET_KEY), 0x02 (VOUCH).
+ *
+ * ethereum/EIPs PR 12999 (merged 2026-12-21): two-tier frame transaction gas caps:
+ *   max_execution_gas = max(frame_tx_intrinsic_gas + total_frame_execution_gas, calldata_floor_gas) <= 16_777_216
+ *   max_gas = max_execution_gas + total_frame_state_gas <= 4_294_967_295
+ */
+
+/** Reserved address representing the EIP-8141 default code (address(0x8141), PR 12975). */
+export const DEFAULT_ACCOUNT: `0x${string}` = '0x0000000000000000000000000000000000008141';
+const DEFAULT_ACCOUNT_BYTES = new Uint8Array([
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x81, 0x41,
+]);
+
+/** Starting storage slot for a keyed account's verifier || k || key layout (PR 12975). */
+export const KEY_SLOT: `0x${string}` = '0x4cf110af0614b7abfdf5bfd60516d2af6541bc1d8bea938b4179b8d8c495c500';
+
+/** 1-byte default-code selector for set-delegate (PR 12975, replaces legacy 4-byte 0xca5eb5e1). */
+export const SET_DELEGATE_SELECTOR = 0x00;
+/** Exact calldata length for set-delegate: 1-byte selector || 20-byte delegate. */
+export const SET_DELEGATE_DATA_LENGTH = 21;
+/** 1-byte default-code selector for set-key (PR 12975). */
+export const SET_KEY_SELECTOR = 0x01;
+/** Minimum calldata length for set-key: 1-byte selector || 20-byte verifier || 32-byte key. */
+export const SET_KEY_MIN_DATA_LENGTH = 53;
+/** Maximum calldata length for set-key: 1-byte selector || 20-byte verifier || 64-byte key. */
+export const SET_KEY_MAX_DATA_LENGTH = 85;
+/** 1-byte default-code selector for vouch (PR 12975). */
+export const VOUCH_SELECTOR = 0x02;
+/** Exact calldata length for vouch: 1-byte selector || 64-byte payload. */
+export const VOUCH_DATA_LENGTH = 65;
+
+/** EIP-7825 execution gas cap for frame transactions (PR 12999). */
+export const TX_MAX_GAS_LIMIT = 16_777_216n;
+/** EIP-8037 combined execution + state gas cap for frame transactions (PR 12999). */
+export const TX_MAX_TOTAL_GAS_LIMIT = 4_294_967_295n;
+
+function isZeroAddress(addr: Uint8Array): boolean {
+  return addr.every((b) => b === 0);
+}
+
+function isDefaultAccount(addr: Uint8Array): boolean {
+  for (let i = 0; i < 20; i++) {
+    if (addr[i] !== DEFAULT_ACCOUNT_BYTES[i]) return false;
+  }
+  return true;
+}
+
+/**
+ * Encodes EIP-8141 default-code `SET_DELEGATE` calldata: `0x00 || delegate` (21 bytes).
+ * Rejects non-20-byte addresses, the zero address, and `DEFAULT_ACCOUNT` (PR 12975).
+ */
+export function encodeSetDelegateData(delegate: Uint8Array): Uint8Array {
+  assertLength(delegate, 20, 'delegate');
+  if (isZeroAddress(delegate)) {
+    throw new StealthError('invalid-key', 'set-delegate target cannot be the zero address');
+  }
+  if (isDefaultAccount(delegate)) {
+    throw new StealthError('invalid-key', 'set-delegate target cannot be DEFAULT_ACCOUNT (0x8141)');
+  }
+  return concatBytes(Uint8Array.of(SET_DELEGATE_SELECTOR), delegate);
+}
+
+/**
+ * Encodes EIP-8141 default-code `SET_KEY` calldata: `0x01 || verifier || key` (53..85 bytes).
+ * Rejects non-20-byte verifier, key lengths outside 32..64 bytes, and all-zero keys (PR 12975).
+ */
+export function encodeSetKeyData(verifier: Uint8Array, key: Uint8Array): Uint8Array {
+  assertLength(verifier, 20, 'verifier');
+  if (key.length < 32 || key.length > 64) {
+    throw new StealthError('invalid-length', `account key must be 32 to 64 bytes, got ${key.length}`);
+  }
+  if (key.every((b) => b === 0)) {
+    throw new StealthError('invalid-key', 'account key cannot be all zero bytes');
+  }
+  const out = concatBytes(Uint8Array.of(SET_KEY_SELECTOR), verifier, key);
+  if (out.length < SET_KEY_MIN_DATA_LENGTH || out.length > SET_KEY_MAX_DATA_LENGTH) {
+    throw new StealthError('invalid-length', `set-key calldata must be 53 to 85 bytes, got ${out.length}`);
+  }
+  return out;
+}
+
+/**
+ * Packs `verifier (20B) || k (1B) || key (kB)` into consecutive 32-byte storage words starting at `KEY_SLOT`.
+ * Returns 2 words when `32 <= k <= 43` and 3 words when `44 <= k <= 64`, right-padded with zero bytes (PR 12975).
+ */
+export function packAccountKeySlots(verifier: Uint8Array, key: Uint8Array): Uint8Array[] {
+  assertLength(verifier, 20, 'verifier');
+  if (key.length < 32 || key.length > 64) {
+    throw new StealthError('invalid-length', `account key must be 32 to 64 bytes, got ${key.length}`);
+  }
+  const slotCount = key.length <= 43 ? 2 : 3;
+  const buf = new Uint8Array(slotCount * 32);
+  buf.set(verifier, 0);
+  buf[20] = key.length;
+  buf.set(key, 21);
+  const slots: Uint8Array[] = [];
+  for (let i = 0; i < slotCount; i++) {
+    slots.push(buf.slice(i * 32, (i + 1) * 32));
+  }
+  return slots;
+}
+
+/**
+ * Unpacks 2 or 3 consecutive 32-byte storage words starting at `KEY_SLOT` back into `{ verifier, key }`.
+ * Mirrors `account_key(account)` in EIP-8141 PR 12975: rejects `k < 32`, `k > 64`, or missing 3rd slot when `k > 43`.
+ */
+export function unpackAccountKeySlots(slots: readonly Uint8Array[]): { verifier: Uint8Array; key: Uint8Array } {
+  if (slots.length < 2 || slots.length > 3) {
+    throw new StealthError('invalid-length', `account key requires 2 or 3 storage slots, got ${slots.length}`);
+  }
+  for (let i = 0; i < slots.length; i++) {
+    assertLength(slots[i]!, 32, `KEY_SLOT+${i}`);
+  }
+  const head = concatBytes(slots[0]!, slots[1]!);
+  const verifier = head.slice(0, 20);
+  const k = head[20]!;
+  if (k < 32 || k > 64) {
+    throw new StealthError('invalid-length', `stored account key length must be 32 to 64, got ${k}`);
+  }
+  if (k > 43) {
+    if (slots.length < 3) {
+      throw new StealthError('invalid-length', `key length ${k} > 43 requires 3 storage slots, got ${slots.length}`);
+    }
+    const full = concatBytes(head, slots[2]!);
+    return { verifier, key: full.slice(21, 21 + k) };
+  }
+  return { verifier, key: head.slice(21, 21 + k) };
+}
+
+export type FrameGasLimitEntry = {
+  execution: bigint;
+  state: bigint;
+};
+
+export type FrameTxGasLimitInput = {
+  intrinsicGas: bigint;
+  calldataFloorGas: bigint;
+  frames: readonly FrameGasLimitEntry[];
+};
+
+export type FrameTxGasLimitCheck = {
+  totalFrameExecutionGas: bigint;
+  totalFrameStateGas: bigint;
+  maxExecutionGas: bigint;
+  maxGas: bigint;
+};
+
+/**
+ * Validates EIP-8141 two-tier transaction gas limits per EIPs PR 12999:
+ * 1. `max_execution_gas = max(intrinsicGas + sum(frame.execution), calldataFloorGas) <= TX_MAX_GAS_LIMIT (16_777_216)`
+ * 2. `max_gas = max_execution_gas + sum(frame.state) <= TX_MAX_TOTAL_GAS_LIMIT (4_294_967_295)`
+ */
+export function validateFrameTxGasLimits(input: FrameTxGasLimitInput): FrameTxGasLimitCheck {
+  if (input.intrinsicGas < 0n || input.calldataFloorGas < 0n) {
+    throw new StealthError('invalid-length', 'gas values must be non-negative');
+  }
+  let totalFrameExecutionGas = 0n;
+  let totalFrameStateGas = 0n;
+  for (let i = 0; i < input.frames.length; i++) {
+    const f = input.frames[i]!;
+    if (f.execution < 0n || f.state < 0n) {
+      throw new StealthError('invalid-length', `frame[${i}] gas limits must be non-negative`);
+    }
+    totalFrameExecutionGas += f.execution;
+    totalFrameStateGas += f.state;
+  }
+  const execPlusIntrinsic = input.intrinsicGas + totalFrameExecutionGas;
+  const maxExecutionGas = execPlusIntrinsic >= input.calldataFloorGas ? execPlusIntrinsic : input.calldataFloorGas;
+  if (maxExecutionGas > TX_MAX_GAS_LIMIT) {
+    throw new StealthError(
+      'invalid-length',
+      `max_execution_gas (${maxExecutionGas}) exceeds TX_MAX_GAS_LIMIT (${TX_MAX_GAS_LIMIT})`,
+    );
+  }
+  const maxGas = maxExecutionGas + totalFrameStateGas;
+  if (maxGas > TX_MAX_TOTAL_GAS_LIMIT) {
+    throw new StealthError(
+      'invalid-length',
+      `max_gas (${maxGas}) exceeds TX_MAX_TOTAL_GAS_LIMIT (${TX_MAX_TOTAL_GAS_LIMIT})`,
+    );
+  }
+  return { totalFrameExecutionGas, totalFrameStateGas, maxExecutionGas, maxGas };
+}

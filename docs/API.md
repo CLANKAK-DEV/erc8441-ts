@@ -3312,3 +3312,229 @@ type VerifierPin = {
 
 - Throws: nothing, it is a type.
 - Scheme: none
+
+## EIP-8141 default keyed account and gas caps
+
+### `DEFAULT_ACCOUNT`
+
+Reserved address representing the EIP-8141 default code (`address(0x8141)`, EIPs PR 12975).
+
+```ts
+const DEFAULT_ACCOUNT: `0x${string}`;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `KEY_SLOT`
+
+Starting storage slot for a keyed account's `verifier || k || key` layout (EIPs PR 12975).
+
+```ts
+const KEY_SLOT: `0x${string}`;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `SET_DELEGATE_SELECTOR`
+
+1-byte default-code selector for set-delegate (`0x00`, EIPs PR 12975).
+
+```ts
+const SET_DELEGATE_SELECTOR = 0;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `SET_DELEGATE_DATA_LENGTH`
+
+Exact calldata length for set-delegate: 1-byte selector || 20-byte delegate (21 bytes).
+
+```ts
+const SET_DELEGATE_DATA_LENGTH = 21;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `SET_KEY_SELECTOR`
+
+1-byte default-code selector for set-key (`0x01`, EIPs PR 12975).
+
+```ts
+const SET_KEY_SELECTOR = 1;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `SET_KEY_MIN_DATA_LENGTH`
+
+Minimum calldata length for set-key: 1-byte selector || 20-byte verifier || 32-byte key (53 bytes).
+
+```ts
+const SET_KEY_MIN_DATA_LENGTH = 53;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `SET_KEY_MAX_DATA_LENGTH`
+
+Maximum calldata length for set-key: 1-byte selector || 20-byte verifier || 64-byte key (85 bytes).
+
+```ts
+const SET_KEY_MAX_DATA_LENGTH = 85;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `VOUCH_SELECTOR`
+
+1-byte default-code selector for vouch (`0x02`, EIPs PR 12975).
+
+```ts
+const VOUCH_SELECTOR = 2;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `VOUCH_DATA_LENGTH`
+
+Exact calldata length for vouch: 1-byte selector || 64-byte payload (65 bytes).
+
+```ts
+const VOUCH_DATA_LENGTH = 65;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `TX_MAX_GAS_LIMIT`
+
+EIP-7825 execution gas cap for frame transactions (`16_777_216n`, EIPs PR 12999).
+
+```ts
+const TX_MAX_GAS_LIMIT = 16777216n;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `TX_MAX_TOTAL_GAS_LIMIT`
+
+EIP-8037 combined execution + state gas cap for frame transactions (`4_294_967_295n`, EIPs PR 12999).
+
+```ts
+const TX_MAX_TOTAL_GAS_LIMIT = 4294967295n;
+```
+
+- Throws: nothing, it is a constant.
+- Scheme: none
+
+### `encodeSetDelegateData`
+
+Encodes EIP-8141 default-code `SET_DELEGATE` calldata: `0x00 || delegate` (21 bytes). Rejects non-20-byte addresses, the zero address, and `DEFAULT_ACCOUNT`.
+
+```ts
+function encodeSetDelegateData(delegate: Uint8Array): Uint8Array;
+```
+
+- Throws: `invalid-length`, `invalid-key`.
+- Scheme: none
+
+### `encodeSetKeyData`
+
+Encodes EIP-8141 default-code `SET_KEY` calldata: `0x01 || verifier || key` (53..85 bytes). Rejects non-20-byte verifier, key lengths outside 32..64 bytes, and all-zero keys.
+
+```ts
+function encodeSetKeyData(verifier: Uint8Array, key: Uint8Array): Uint8Array;
+```
+
+- Throws: `invalid-length`, `invalid-key`.
+- Scheme: none
+
+### `packAccountKeySlots`
+
+Packs `verifier (20B) || k (1B) || key (kB)` into 2 or 3 consecutive 32-byte storage words starting at `KEY_SLOT`, right-padded with zeros.
+
+```ts
+function packAccountKeySlots(verifier: Uint8Array, key: Uint8Array): Uint8Array[];
+```
+
+- Throws: `invalid-length`.
+- Scheme: none
+
+### `unpackAccountKeySlots`
+
+Unpacks 2 or 3 consecutive 32-byte storage words starting at `KEY_SLOT` back into `{ verifier, key }`.
+
+```ts
+function unpackAccountKeySlots(slots: readonly Uint8Array[]): {
+    verifier: Uint8Array;
+    key: Uint8Array;
+};
+```
+
+- Throws: `invalid-length`.
+- Scheme: none
+
+### `validateFrameTxGasLimits`
+
+Validates EIP-8141 two-tier transaction gas limits per EIPs PR 12999 (`TX_MAX_GAS_LIMIT` and `TX_MAX_TOTAL_GAS_LIMIT`).
+
+```ts
+function validateFrameTxGasLimits(input: FrameTxGasLimitInput): FrameTxGasLimitCheck;
+```
+
+- Throws: `invalid-length`.
+- Scheme: none
+
+### `FrameGasLimitEntry`
+
+Execution and state gas limits for one EIP-8141 frame.
+
+```ts
+type FrameGasLimitEntry = {
+    execution: bigint;
+    state: bigint;
+};
+```
+
+- Throws: nothing, it is a type.
+- Scheme: none
+
+### `FrameTxGasLimitInput`
+
+Input to `validateFrameTxGasLimits`.
+
+```ts
+type FrameTxGasLimitInput = {
+    intrinsicGas: bigint;
+    calldataFloorGas: bigint;
+    frames: readonly FrameGasLimitEntry[];
+};
+```
+
+- Throws: nothing, it is a type.
+- Scheme: none
+
+### `FrameTxGasLimitCheck`
+
+Validated gas totals returned by `validateFrameTxGasLimits`.
+
+```ts
+type FrameTxGasLimitCheck = {
+    totalFrameExecutionGas: bigint;
+    totalFrameStateGas: bigint;
+    maxExecutionGas: bigint;
+    maxGas: bigint;
+};
+```
+
+- Throws: nothing, it is a type.
+- Scheme: none
