@@ -173,7 +173,7 @@ function callerOf(caller: string | Uint8Array | undefined): Hex | undefined {
  * `announcer` option): a scan cannot tell whose contract emitted the log.
  */
 export function scanLog(set: ScannerSet, announcements: Iterable<AnnouncementFields>): LogMatch[] {
-  // Per address: the entry, its first metadata as hex, and the (metadata, caller) pairs already listed.
+  // Per (scheme, chainId when present, address): the entry, its first metadata as hex, and the (metadata, caller) pairs already listed.
   const seen = new Map<string, { entry: LogMatch; first: string; pairs: Set<string> }>();
   const out: LogMatch[] = [];
 
@@ -196,7 +196,8 @@ export function scanLog(set: ScannerSet, announcements: Iterable<AnnouncementFie
     // Not .slice(): on a Node Buffer that is a view of the caller's memory, not a copy.
     const metadata = Uint8Array.from(announcement.metadata);
     const observed: ObservedAnnouncement = caller === undefined ? { metadata } : { metadata, caller };
-    const key = `${id}:${match.stealthAddress}`;
+    // Per chain when the announcement carries a chainId (section 2.5): the same address on two chains is two payments.
+    const key = match.chainId === undefined ? `${id}:${match.stealthAddress}` : `${id}:${match.chainId}:${match.stealthAddress}`;
     const metadataHex = toHex(metadata);
     const pair = `${metadataHex}:${caller ?? ''}`;
     const known = seen.get(key);

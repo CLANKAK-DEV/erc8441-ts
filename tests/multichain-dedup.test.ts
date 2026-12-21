@@ -7,6 +7,7 @@ import { StealthError } from '../src/errors.ts';
 import { decodeTrackingKey, encodeTrackingKey, generateKeys } from '../src/keys.ts';
 import { createReceiver, deduplicationKey, scanAnnouncementsByChain, type ChainAnnouncement, type ChainMatch } from '../src/receiver.ts';
 import { normalizeChainId, scanAnnouncement, scanAnnouncements, type Scanner } from '../src/scanner.ts';
+import { createScannerSet, scanLog } from '../src/selection.ts';
 import { generateStealthAddress } from '../src/sender.ts';
 import { acvp, b, section2 } from './vectors.ts';
 
@@ -141,6 +142,25 @@ describe('ERC-8441 Section 2.5 per-chain stealth announcement deduplication (eth
 
     expect(viaGenericScanner).toHaveLength(2);
     expect(viaGenericScanner.map((m) => m.chainId)).toEqual([ETHEREUM_CHAIN_ID, BASE_CHAIN_ID]);
+  });
+
+  it('V3-17 scanLog keys by (chainId, stealthAddress) like scanAnnouncements: one entry per chain', () => {
+    const set = createScannerSet([scanner]);
+    const logged = { ...baseAnnouncement, schemeId: 3 };
+    const entries = scanLog(set, [
+      { ...logged, chainId: ETHEREUM_CHAIN_ID },
+      { ...logged, chainId: BASE_CHAIN_ID },
+      { ...logged, chainId: ETHEREUM_CHAIN_ID },
+    ]);
+
+    // The same announcement paid on Ethereum and on Base is two payments, not one.
+    expect(entries.map((e) => e.match.chainId)).toEqual([ETHEREUM_CHAIN_ID, BASE_CHAIN_ID]);
+    // An exact replay on the same chain still collapses.
+    expect(entries.map((e) => e.announcements.length)).toEqual([1, 1]);
+    expect(entries.every((e) => !e.metadataConflict)).toBe(true);
+
+    // A feed without chainId is unchanged: one entry per stealth address.
+    expect(scanLog(set, [logged, { ...logged }])).toHaveLength(1);
   });
 
   it('V3-17 lie address and invalid chainIds are skipped without throwing', () => {
